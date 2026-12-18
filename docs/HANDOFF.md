@@ -1,6 +1,6 @@
 # webStopwatch 接手紀錄
 
-2026-12-19，獨立專案 main，本機 v001，來自相鄰 webapp-kit。開始時讀 [AGENTS.md](../AGENTS.md)、共用庫、[README](../README.md) 和 [來源](RIGHTS.md)，確認工作區。本次黑底、碼表、兩鍵配置是產品需求與設計決策，未變更全域偏好、webTimer 或其他 App。
+2026-12-19，獨立專案 main，首版 v001，來自相鄰 webapp-kit。開始時讀 [AGENTS.md](../AGENTS.md)、共用庫、[README](../README.md) 和 [來源](RIGHTS.md)，確認工作區。本次黑底、碼表、兩鍵配置是產品需求與設計決策，未變更全域偏好、webTimer 或其他 App。
 
 ## 操作與結構
 
@@ -16,7 +16,7 @@
 - Node.js 24，`node --test tools/verify.mjs` 共 14 項通過。包含統計範圍、網站地圖、進位、跨小時、還原、分圈、儲存損壞、翻譯、安裝資產、更新和單檔一致性。
 - Windows 無頭 Edge 159，`node tools/layout.cjs msedge` 通過。單檔斷網模擬 14 種視窗含 320×480、390×844、768×1024、800×1280、橫向與桌面。18 語系檢查按鍵穩定、讀數寬度、說明溢出。觸控模擬跨小時、記圈、取消和確認歸零。另用 CSS 模擬六組安全區尺寸，檢視直橫向截圖。
 - Edge 另測有效網址語言、手選、重載、自動回退、阿拉伯文方向、Ctrl+S、模擬 Meta+S、點擊下載。三份檔案均與建置結果相同。獨立暫存資料夾以 file:// 在斷網環境計時、記圈、改語言、重載及查看 MIT 均通過。
-- localhost 實測 Service Worker 斷網重載、無新版與失敗提示。隔離的本機伺服器模擬 v002，復線與開說明維持 v001，下載中斷保留原版，手動安裝後重開保留計時與分圈。實際產品維持 v001。
+- localhost 實測 Service Worker 斷網重載、無新版與失敗提示。隔離的本機伺服器模擬 v002，復線與開說明維持 v001，下載中斷保留原版，手動安裝後重開保留計時與分圈。此為首版時的本機模擬。
 - 待實機驗證 iPhone、iPad 的 Safari 和 Android 手機、平板的 Chrome，以及各自主畫面模式。檢查直橫向、頂部模糊、工具列伸縮、觸感、鎖屏恢復與離線冷啟動。Mac ⌘S 尚未實測。各語系待母語校對。
 
 ## 共用清單與發布
@@ -29,4 +29,4 @@
 
 - 使用者已明確授權將本次設定存檔並發布 v002，沿用 webTimer 的 taione.goatcounter.com，路徑固定 /webStopwatch/，標題 webStopwatch。僅正式站連線且頁面可見時載入一次。透過官方 filter 和 url，保留停用和機器人判斷，移除查詢字串與來源頁。未修改 webTimer 或共用規則。
 - 本機 Edge 模擬正式路徑，實際載入官方腳本，攔截統計請求未送出。起停、記圈和開啟說明後仍只有一筆，僅含 p、t、s、b、rnd。localhost 無統計。正式站請求和後台入帳待上線核驗。
-- 內建瀏覽器待使用者登入。確認 Search Console 資源為 https://peterkuo.github.io/webStopwatch/，如需 HTML 標記，從該資源取得並放在 index.html 的 web:head 內。不能套用其他專案的驗證碼。兩項設定預計合併發布，之後核對驗證、提交網站地圖和查詢首頁收錄狀態。
+- 內建瀏覽器待使用者登入。確認 Search Console 資源為 https://peterkuo.github.io/webStopwatch/，如需 HTML 標記，從該資源取得並放在 index.html 的 web:head 內。不能套用其他專案的驗證碼。依本次發布指示先發布已完成的統計設定，搜尋驗證仍待處理。發布前 14 項 Node 測試與 Edge 14 組視窗 × 18 語系、跨小時、記圈及歸零通過。
