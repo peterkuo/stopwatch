@@ -196,3 +196,52 @@ test('the public homepage and every language have matching alternates and sitema
   assert.deepEqual(links, expected);
   assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]), expected.map(pair=>pair[1]));
 });
+
+function simulateVisit(url, online = true) {
+  const scripts = [], hits = [];
+  const document = {
+    visibilityState:'visible', querySelector:()=>null, removeEventListener(){},
+    createElement:tag => ({tag, dataset:{}}),
+    head:{appendChild:script => scripts.push(script)}
+  };
+  const goatcounter = {
+    filter:()=>false,
+    url:()=>'https://taione.goatcounter.com/count?p=%2FwebStopwatch%2F&t=webStopwatch&q=private&r=private&b=153'
+  };
+  runInNewContext(read('site.js'), {
+    document, window:{goatcounter}, navigator:{onLine:online}, location:new URL(url), URL,
+    fetch:async hit => { hits.push(hit); }
+  });
+  return {scripts,hits,goatcounter};
+}
+
+test('one fixed GoatCounter page view without query, referrer or events', () => {
+  for (const path of ['', 'index.html']) {
+    const {scripts,hits} = simulateVisit('https://peterkuo.github.io/webStopwatch/'+path+'?lang=ja&test=private');
+    assert.equal(scripts.length,1);
+    const [script] = scripts;
+    assert.equal(script.src,'https://gc.zgo.at/count.js');
+    assert.equal(script.dataset.goatcounter,'https://taione.goatcounter.com/count');
+    assert.deepEqual(JSON.parse(script.dataset.goatcounterSettings),
+      {path:'/webStopwatch/', title:'webStopwatch', no_events:true, no_onload:true});
+    assert.equal(hits.length,0);
+    script.onload();
+    assert.equal(hits.length,1);
+    assert.deepEqual(Object.fromEntries(hits[0].searchParams),{p:'/webStopwatch/',t:'webStopwatch',b:'153'});
+  }
+});
+
+test('no analytics outside production, in offline files, or when disabled', () => {
+  const home = 'https://peterkuo.github.io/webStopwatch/';
+  for (const url of ['http://localhost:4173/webStopwatch/', 'file:///webStopwatch.html',
+    'https://example.org/webStopwatch/', 'https://peterkuo.github.io/webTimer/',
+    home+'offline.html', home+'preview/']) assert.equal(simulateVisit(url).scripts.length,0);
+  assert.equal(simulateVisit(home,false).scripts.length,0);
+  const {scripts,goatcounter,hits} = simulateVisit(home);
+  goatcounter.filter = () => 'disabled';
+  scripts[0].onload();
+  goatcounter.filter = () => { throw Error('storage blocked'); };
+  scripts[0].onload();
+  assert.equal(hits.length,0);
+  assert.doesNotMatch(read('sw.js')+read('offline.html'),/goatcounter|gc\.zgo\.at/i);
+});

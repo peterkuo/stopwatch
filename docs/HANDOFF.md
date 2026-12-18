@@ -13,7 +13,7 @@
 
 ## 驗證結果
 
-- Node.js 24，`node --test tools/verify.mjs` 共 12 項通過。包含網站地圖、進位、跨小時、還原、分圈、儲存損壞、翻譯、安裝資產、更新和單檔一致性。
+- Node.js 24，`node --test tools/verify.mjs` 共 14 項通過。包含統計範圍、網站地圖、進位、跨小時、還原、分圈、儲存損壞、翻譯、安裝資產、更新和單檔一致性。
 - Windows 無頭 Edge 159，`node tools/layout.cjs msedge` 通過。單檔斷網模擬 14 種視窗含 320×480、390×844、768×1024、800×1280、橫向與桌面。18 語系檢查按鍵穩定、讀數寬度、說明溢出。觸控模擬跨小時、記圈、取消和確認歸零。另用 CSS 模擬六組安全區尺寸，檢視直橫向截圖。
 - Edge 另測有效網址語言、手選、重載、自動回退、阿拉伯文方向、Ctrl+S、模擬 Meta+S、點擊下載。三份檔案均與建置結果相同。獨立暫存資料夾以 file:// 在斷網環境計時、記圈、改語言、重載及查看 MIT 均通過。
 - localhost 實測 Service Worker 斷網重載、無新版與失敗提示。隔離的本機伺服器模擬 v002，復線與開說明維持 v001，下載中斷保留原版，手動安裝後重開保留計時與分圈。實際產品維持 v001。
@@ -23,4 +23,10 @@
 
 - 已確認公開 [peterkuo/webStopwatch](https://github.com/peterkuo/webStopwatch)，origin 指向該庫，從 main 根目錄發布至 [正式站](https://peterkuo.github.io/webStopwatch/)，首次 v001。後續依明確指示執行 `node tools/publish.mjs`，比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 和 Pages 部署提交，再驗收網站版本、操作與離線檔。
 - 已登記共用 webApps.html「碼表」。本機已核對 v001，每次部署後刷新並比對 Local 與 Pages，不把清單及私人網路位址納入 Git。
-- 首頁與 18 個語言網址由 index.html、site.js 和 sitemap.xml 對應。尚無本站 GoatCounter 或 Search Console 驗證資料，未設定統計、未提交網站地圖、未確認收錄。
+- 首頁與 18 個語言網址由 index.html、site.js 和 sitemap.xml 對應。正式 [sitemap.xml](https://peterkuo.github.io/webStopwatch/sitemap.xml) 已回應 HTTP 200，共 19 個網址。
+
+## v002 統計與搜尋設定
+
+- 使用者已明確授權將本次設定存檔並發布 v002，沿用 webTimer 的 taione.goatcounter.com，路徑固定 /webStopwatch/，標題 webStopwatch。僅正式站連線且頁面可見時載入一次。透過官方 filter 和 url，保留停用和機器人判斷，移除查詢字串與來源頁。未修改 webTimer 或共用規則。
+- 本機 Edge 模擬正式路徑，實際載入官方腳本，攔截統計請求未送出。起停、記圈和開啟說明後仍只有一筆，僅含 p、t、s、b、rnd。localhost 無統計。正式站請求和後台入帳待上線核驗。
+- 內建瀏覽器待使用者登入。確認 Search Console 資源為 https://peterkuo.github.io/webStopwatch/，如需 HTML 標記，從該資源取得並放在 index.html 的 web:head 內。不能套用其他專案的驗證碼。兩項設定預計合併發布，之後核對驗證、提交網站地圖和查詢首頁收錄狀態。

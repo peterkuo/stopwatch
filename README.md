@@ -11,7 +11,7 @@ A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, a
 - While paused, press **Reset** and confirm to clear the time and laps. Cancel keeps both.
 - With a keyboard, use Tab to focus a button, Enter or Space to activate it and Escape to dismiss a dialog.
 
-The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. The app does not use analytics or third-party fonts or scripts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitors’ IP addresses for security.
+The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. The production site loads [GoatCounter](https://www.goatcounter.com/help/privacy) online for page views. It reports a fixed path (`/webStopwatch/`) and title (`webStopwatch`), without query parameters, referring page URLs, readings, laps or button events. Local previews, offline launches and the standalone HTML skip analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitors’ IP addresses for security.
 
 ## Manual updates and offline use
 

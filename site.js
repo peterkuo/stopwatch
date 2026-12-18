@@ -57,3 +57,37 @@ if (canonical) {
   if (code) canonical.href = home + '?lang=' + code;
   document.getElementById('language').addEventListener('change', () => { canonical.href = home; });
 }
+
+// Count one visible visit, never a timer action or an offline launch.
+if (location.origin === 'https://peterkuo.github.io' &&
+    ['/webStopwatch/', '/webStopwatch/index.html'].includes(location.pathname) &&
+    navigator.onLine !== false) {
+  function loadCounter() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', loadCounter);
+    if (navigator.onLine === false) return;
+    const script = document.createElement('script');
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.dataset.goatcounter = 'https://taione.goatcounter.com/count';
+    script.dataset.goatcounterSettings = JSON.stringify({
+      path:'/webStopwatch/', title:'webStopwatch', no_events:true, no_onload:true
+    });
+    script.src = 'https://gc.zgo.at/count.js';
+    script.onload = () => {
+      try {
+        const counter = window.goatcounter;
+        if (!navigator.onLine || !counter || counter.filter()) return;
+        // The official script includes location.search even for a fixed path.
+        const hit = new URL(counter.url());
+        hit.searchParams.delete('q');
+        hit.searchParams.delete('r');
+        fetch(hit, {mode:'no-cors', credentials:'omit', referrerPolicy:'origin', keepalive:true})
+          .catch(() => {});
+      } catch { /* Storage restrictions and blockers must not interrupt timing. */ }
+    };
+    document.head.appendChild(script);
+  }
+  if (document.visibilityState === 'visible') loadCounter();
+  else document.addEventListener('visibilitychange', loadCounter);
+}
