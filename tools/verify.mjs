@@ -133,7 +133,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
       info:{open:true}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:() => ({open:true})};
+      getElementById:id => elements[id], querySelector:() => null};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
       checks++;
@@ -185,4 +185,14 @@ test('laps keep cumulative timestamps, ignore pauses and never reset the watch',
 test('corrupt or unavailable storage starts clean', () => {
   for (const raw of [null, '', '{', '[]', '{"running":true}', '{"elapsed":0,"started":0,"running":false,"laps":[-1]}'])
     assert.deepEqual(restore(raw), initialWatch());
+});
+
+test('the public homepage and every language have matching alternates and sitemap URLs', () => {
+  const home = 'https://peterkuo.github.io/webStopwatch/';
+  const html = read('index.html');
+  assert.ok(html.includes('<link rel="canonical" href="' + home + '">'));
+  const expected = [['x-default',home], ...Object.keys(messages).map(code => [code,home+'?lang='+code])];
+  const links = [...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m => m.slice(1));
+  assert.deepEqual(links, expected);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]), expected.map(pair=>pair[1]));
 });

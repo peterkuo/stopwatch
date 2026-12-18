@@ -48,3 +48,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }
   };
 }
+
+// Only explicit language URLs have their own canonical address.
+const canonical = document.querySelector('link[rel="canonical"]');
+if (canonical) {
+  const home = canonical.href;
+  const code = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  if (code) canonical.href = home + '?lang=' + code;
+  document.getElementById('language').addEventListener('change', () => { canonical.href = home; });
+}

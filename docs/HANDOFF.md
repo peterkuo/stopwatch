@@ -13,7 +13,7 @@
 
 ## 驗證結果
 
-- Node.js 24，`node --test tools/verify.mjs` 共 11 項通過。包含進位、跨小時、還原、分圈、儲存損壞、翻譯、安裝資產、更新和單檔一致性。
+- Node.js 24，`node --test tools/verify.mjs` 共 12 項通過。包含網站地圖、進位、跨小時、還原、分圈、儲存損壞、翻譯、安裝資產、更新和單檔一致性。
 - Windows 無頭 Edge 159，`node tools/layout.cjs msedge` 通過。單檔斷網模擬 14 種視窗含 320×480、390×844、768×1024、800×1280、橫向與桌面。18 語系檢查按鍵穩定、讀數寬度、說明溢出。觸控模擬跨小時、記圈、取消和確認歸零。另用 CSS 模擬六組安全區尺寸，檢視直橫向截圖。
 - Edge 另測有效網址語言、手選、重載、自動回退、阿拉伯文方向、Ctrl+S、模擬 Meta+S、點擊下載。三份檔案均與建置結果相同。獨立暫存資料夾以 file:// 在斷網環境計時、記圈、改語言、重載及查看 MIT 均通過。
 - localhost 實測 Service Worker 斷網重載、無新版與失敗提示。隔離的本機伺服器模擬 v002，復線與開說明維持 v001，下載中斷保留原版，手動安裝後重開保留計時與分圈。實際產品維持 v001。
@@ -21,4 +21,6 @@
 
 ## 共用清單與發布
 
-已登記共用 webApps.html「碼表」，刷新並核對 Local v001、GitHub Pages 未設定。清單與區網位址不入 Git。GitHub 遠端、可見性、正式網址、About、搜尋與統計皆未設定。未發布。明確收到發布指示後依共用流程確認目的地、檢查產品名稱與服務條款、準備 SEO 和各站專用資料，再用 `node tools/publish.mjs`，另行驗證 Pages。
+- 已確認公開 [peterkuo/webStopwatch](https://github.com/peterkuo/webStopwatch)，origin 指向該庫，從 main 根目錄發布至 [正式站](https://peterkuo.github.io/webStopwatch/)，首次 v001。後續依明確指示執行 `node tools/publish.mjs`，比對 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 和 Pages 部署提交，再驗收網站版本、操作與離線檔。
+- 已登記共用 webApps.html「碼表」。本機已核對 v001，每次部署後刷新並比對 Local 與 Pages，不把清單及私人網路位址納入 Git。
+- 首頁與 18 個語言網址由 index.html、site.js 和 sitemap.xml 對應。尚無本站 GoatCounter 或 Search Console 驗證資料，未設定統計、未提交網站地圖、未確認收錄。
