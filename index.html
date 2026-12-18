@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webStopwatch — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="webStopwatch — a large, easy-to-read offline stopwatch with lap times for phones, tablets and desktops.">
   <title>webStopwatch</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -20,25 +20,62 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">webStopwatch</strong>
-      <small id="version" dir="ltr"></small>
+  <header>
+    <div class="brand" dir="ltr">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="18.5" r="11.5"/><path d="M13 2h6m-3 0v4m8 4 2.5-2.5M16 18.5l4-6"/>
+      </svg>
+      webStopwatch
+      <small id="version"></small>
+    </div>
+    <label class="language">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>
+      </svg>
       <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
-    </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+    </label>
+    <button id="help" aria-label="Help" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.75 2.75 0 1 1 4.25 2.3Q12 12.2 12 13.5M12 16.8v.1" />
+      </svg>
+    </button>
+  </header>
+  <main dir="ltr">
+    <div class="watch">
+      <svg id="face" viewBox="0 0 600 600" aria-hidden="true">
+        <g id="scale"></g>
+        <circle id="arc" cx="300" cy="300" r="283" pathLength="60" stroke-dasharray="0 60" transform="rotate(-90 300 300)"/>
+        <path id="hand" d="M291 14H309L300 30Z M300 26V61"/>
+      </svg>
+      <div id="state" role="status"><span dir="auto"></span></div>
+      <div id="value" role="timer"><span id="whole">00:00</span><span id="fraction">.00</span></div>
+      <button id="last" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c5-5 9 5 15 0v11c-6 5-10-5-15 0"/></svg>
+        <span id="lapNumber"></span><b id="split"></b>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <section class="keys">
+      <button id="secondary" disabled>
+        <svg id="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c5-5 9 5 15 0v11c-6 5-10-5-15 0"/></svg>
+        <svg id="rewind" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.3 10a8.3 8.3 0 1 1 .9 6.6"/></svg>
+        <span dir="auto">Lap</span>
+      </button>
+      <button id="primary">
+        <svg id="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.7Q6 2.2 7.5 3L21 11.1Q22.4 12 21 12.9L7.5 21Q6 21.8 6 20.3Z"/></svg>
+        <svg id="pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1.3"/><rect x="14" y="3" width="5" height="18" rx="1.3"/></svg>
+        <span dir="auto">Start</span>
+      </button>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="notice" role="alert" data-text="temporary" hidden></div>
   </main>
-  <dialog aria-labelledby="guide">
+  <dialog id="info" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button id="close" aria-label="Close" autofocus>×</button>
     </form>
+    <p data-text="how"></p>
+    <p data-text="limits"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <span id="updateStatus" role="status"></span>
@@ -55,6 +92,24 @@
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
+  </dialog>
+  <dialog id="history" aria-labelledby="lapsTitle">
+    <form method="dialog">
+      <h2 id="lapsTitle" data-text="laps">Laps</h2>
+      <button id="closeLaps" aria-label="Close" autofocus>×</button>
+    </form>
+    <table>
+      <thead><tr><th data-text="lap">Lap</th><th data-text="split">Split</th><th data-text="total">Total</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </dialog>
+  <dialog id="confirmReset" aria-labelledby="confirm">
+    <h2 id="confirm" data-text="confirm">Reset time and laps?</h2>
+    <p id="result" dir="ltr"></p>
+    <form method="dialog">
+      <button data-text="cancel" autofocus>Cancel</button>
+      <button id="reset" data-text="reset">Reset</button>
+    </form>
   </dialog>
 </body>
 </html>

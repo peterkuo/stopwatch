@@ -127,10 +127,11 @@ test('opening and worker replacement keep the installed release until a manual r
 });
 
 test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false,true]) {
+  for (const watch of [initialWatch(), {...initialWatch(), running:true}, {...initialWatch(), elapsed:100}]) {
+    const busy = watch.running || watch.elapsed > 0;
     let checks = 0, reloads = 0;
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
-      trash:{disabled:!busy}, undo:{disabled:true}};
+      info:{open:true}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
       getElementById:id => elements[id], querySelector:() => ({open:true})};
     const active = {postMessage(message,[port]) {
@@ -139,7 +140,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {serviceWorker:{register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', watch,
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(checks,0);
@@ -148,4 +149,40 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(reloads,busy ? 0 : 1);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
   }
+});
+
+const {initialWatch, reading, toggle, record, format, restore} = createRequire(import.meta.url)('../app.js');
+
+test('stopwatch uses elapsed time across sleep, pause, reload and resume', () => {
+  const w = initialWatch();
+  assert.equal(format(reading(w, 123)), '00:00.00');
+  toggle(w, 150);
+  assert.equal(reading(w, 125), 0);
+  assert.equal(format(reading(w, 60149)), '00:59.99');
+  assert.equal(format(reading(w, 60150)), '01:00.00');
+  const reopened = restore(JSON.stringify(w));
+  toggle(reopened, 3600150);
+  assert.equal(format(reading(reopened, 9000000)), '01:00:00.00');
+  toggle(reopened, 9000000);
+  assert.equal(format(reading(reopened, 9003210)), '01:00:03.21');
+  assert.equal(format(360000000), '100:00:00.00');
+});
+
+test('laps keep cumulative timestamps, ignore pauses and never reset the watch', () => {
+  const w = initialWatch();
+  record(w, 0);
+  toggle(w, 100);
+  record(w, 235);
+  toggle(w, 300);
+  record(w, 400);
+  toggle(w, 600);
+  record(w, 660);
+  assert.deepEqual(w.laps, [135,260]);
+  assert.equal(reading(w, 700), 300);
+  assert.deepEqual(restore(JSON.stringify(w)), w);
+});
+
+test('corrupt or unavailable storage starts clean', () => {
+  for (const raw of [null, '', '{', '[]', '{"running":true}', '{"elapsed":0,"started":0,"running":false,"laps":[-1]}'])
+    assert.deepEqual(restore(raw), initialWatch());
 });

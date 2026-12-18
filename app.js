@@ -1,45 +1,259 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'webStopwatch.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
-
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+function initialWatch() {
+  return {running:false, elapsed:0, started:0, laps:[]};
 }
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+// Record timestamps only at state transitions. Frames never advance the clock.
+function reading(w, now) {
+  return w.elapsed + (w.running ? Math.max(0, now - w.started) : 0);
+}
+
+function toggle(w, now) {
+  w.elapsed = reading(w, now);
+  w.running = !w.running;
+  w.started = w.running ? now : 0;
+}
+
+function record(w, now) {
+  if (w.running) w.laps.push(reading(w, now));
+}
+
+const pad = n => String(n).padStart(2,'0');
+function format(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const hours = Math.floor(seconds / 3600);
+  return (hours ? pad(hours) + ':' : '') + pad(Math.floor(seconds / 60) % 60) +
+    ':' + pad(seconds % 60) + '.' + pad(Math.floor(ms / 10) % 100);
+}
+
+function restore(raw) {
+  try {
+    const w = JSON.parse(raw);
+    const valid = n => Number.isSafeInteger(n) && n >= 0;
+    if (w && typeof w.running === 'boolean' && valid(w.elapsed) && valid(w.started) &&
+        Array.isArray(w.laps) && w.laps.every(valid)) return w;
+  } catch {}
+  return initialWatch();
+}
+
+let watch = initialWatch();
+if (typeof module !== 'undefined') module.exports = {initialWatch, reading, toggle, record, format, restore};
+if (typeof document !== 'undefined') init();
+
+function init() {
+  const el = id => document.getElementById(id);
+  const storageKey = 'webStopwatch.language';
+  const language = el('language');
+  const dialog = el('info');
+  const key = 'webStopwatch.session';
+  let temporary = false;
+  try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    el('closeLaps').setAttribute('aria-label',t.close);
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    controls();
+  }
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(storageKey, choice);
+      else localStorage.removeItem(storageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null,'',url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+  el('help').onclick = () => openDialog(dialog);
+
+
+  const dial = el('face').parentElement;
+  const scale = el('scale');
+  const whole = el('whole');
+  const fraction = el('fraction');
+  const value = el('value');
+  const hand = el('hand');
+  const arc = el('arc');
+  const primary = el('primary');
+  const secondary = el('secondary');
+  const last = el('last');
+  const state = el('state').firstElementChild;
+  const words = () => messages[document.documentElement.lang];
+
+  function drawScale() {
+    const make = (type, props) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+      for (const [key,v] of Object.entries(props)) node.setAttribute(key,v);
+      scale.append(node);
+      return node;
+    };
+    for (let i=0; i<120; i++) {
+      const major = i%10 === 0;
+      make('line', {x1:300, x2:300, y1:24, y2:major ? 58 : i%2 ? 34 : 43,
+        class:major ? 'major' : i%2 ? 'tick' : 'second', transform:'rotate('+i*3+' 300 300)'});
+      if (i%20 === 0) {
+        const a = i*Math.PI/60;
+        make('text',{x:300+210*Math.sin(a), y:309-210*Math.cos(a),'text-anchor':'middle'}).textContent = i ? i/2 : 60;
+      }
+    }
+  }
+
+  function openDialog(panel) {
+    panel.showModal();
+    panel.scrollTop = 0;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(key,JSON.stringify(watch));
+      temporary = false;
+    } catch { temporary = true; }
+  }
+
+  function fitKeys() {
+    for (const button of [primary,secondary]) {
+      const text = button.lastElementChild;
+      text.style.fontSize = '';
+      const max = button.clientWidth * .79;
+      if (text.offsetWidth > max) {
+        text.style.fontSize = parseFloat(getComputedStyle(text).fontSize) * max / text.offsetWidth + 'px';
+      }
+    }
+  }
+
+  // System numeral widths differ by device. Leave room for the two longest ticks.
+  function fitReading() {
+    const limit = dial.clientWidth * .75;
+    if (!limit || !value.offsetWidth) return;
+    const ratio = Math.min(1, limit / value.offsetWidth);
+    value.style.transform = 'translate(-50%,-50%) scaleX(' + ratio + ')';
+  }
+
+  function split(i) {
+    return format(Math.max(0,watch.laps[i] - (watch.laps[i-1] || 0)));
+  }
+
+  function controls() {
+    const t = words();
+    const paused = !watch.running && (watch.elapsed > 0 || watch.laps.length > 0);
+    document.body.classList.toggle('running',watch.running);
+    document.body.classList.toggle('paused',paused);
+    state.textContent = watch.running ? t.running : paused ? t.paused : t.ready;
+    primary.lastElementChild.textContent = watch.running ? t.pause : paused ? t.resume : t.start;
+    secondary.lastElementChild.textContent = paused ? t.reset : t.lap;
+    secondary.disabled = !paused && !watch.running;
+    const n = watch.laps.length;
+    last.hidden = n === 0;
+    if (n) {
+      el('lapNumber').textContent = n;
+      el('split').textContent = split(n-1);
+      last.setAttribute('aria-label',t.laps + ' · ' + n + ' · ' + split(n-1));
+    }
+    el('notice').hidden = !temporary;
+    fitKeys();
+  }
+
+  function render(now) {
+    const ms = reading(watch,now);
+    const time = format(ms);
+    const big = time.slice(0,-3);
+    if (whole.textContent !== big) {
+      const changedLength = big.length !== whole.textContent.length;
+      whole.textContent = big;
+      value.className = big.length > 8 ? 'long' : big.length > 5 ? 'hours' : '';
+      if (changedLength) fitReading();
+    }
+    fraction.textContent = time.slice(-3);
+    const sec = ms % 60000 / 1000;
+    hand.setAttribute('transform','rotate('+sec*6+' 300 300)');
+    arc.setAttribute('stroke-dasharray',sec+' 60');
+  }
+
+  let frame;
+  function paint() {
+    render(Date.now());
+    if (watch.running && !document.hidden) frame = requestAnimationFrame(paint);
+  }
+
+  function refresh() {
+    cancelAnimationFrame(frame);
+    controls();
+    paint();
+  }
+
+  function changed() {
+    save();
+    refresh();
+  }
+
+  primary.onclick = () => {
+    toggle(watch,Date.now());
+    changed();
+  };
+  secondary.onclick = () => {
+    if (watch.running) {
+      record(watch,Date.now());
+      changed();
+    } else {
+      el('result').textContent = format(watch.elapsed);
+      openDialog(el('confirmReset'));
+    }
+  };
+  el('reset').onclick = () => {
+    watch = initialWatch();
+    changed();
+  };
+  last.onclick = () => {
+    const rows = el('rows');
+    rows.replaceChildren();
+    for (let i=watch.laps.length-1; i>=0; i--) {
+      const row = rows.insertRow();
+      for (const text of [i+1,split(i),format(watch.laps[i])]) {
+        const cell = row.insertCell();
+        cell.dir = 'ltr';
+        cell.textContent = text;
+      }
+    }
+    openDialog(el('history'));
+  };
+
+  // Native buttons handle Enter and Space. Holding Enter must not repeat actions.
+  document.addEventListener('keydown', event => {
+    if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
+  });
+  function sync() {
+    if (!temporary) {
+      try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
+    }
+    el('confirmReset').close();
+    el('history').close();
+    refresh();
+  }
+  window.addEventListener('storage',event => { if (event.key === key || event.key === null) sync(); });
+  window.addEventListener('pageshow',event => { if (event.persisted) sync(); });
+  document.addEventListener('visibilitychange',refresh);
+  const layout = () => { fitKeys(); fitReading(); };
+  window.addEventListener('resize',layout);
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(dial);
+  drawScale();
+  translate();
+  fitReading();
+  paint();
+}

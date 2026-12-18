@@ -1,8 +1,7 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  return !watch.running && watch.elapsed === 0 && !watch.laps.length;
 }
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -37,7 +36,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       else {
         report('updated');
         // Only reload while the person who requested the update is still here.
-        if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
+        if (document.visibilityState === 'visible' && document.getElementById('info').open &&
             canApplyUpdate()) location.reload();
       }
     } catch {
