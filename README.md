@@ -1,33 +1,58 @@
 # webStopwatch
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Open the standalone HTML](offline.html) · [Local preview](http://127.0.0.1:4173/) after starting the server below
+
+A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. No account or server is required to use the downloaded file.
+
+## Using the stopwatch
+
+- Press the orange button to start, pause or resume. The white digits show minutes and seconds. Orange digits show hundredths. Hours appear after 60 minutes.
+- Press **Lap** while timing to mark a split. Tap the latest lap on the dial to see all lap times and cumulative times, newest first. Closing the list leaves timing unchanged.
+- While paused, press **Reset** and confirm to clear the time and laps. Cancel keeps both.
+- With a keyboard, use Tab to focus a button, Enter or Space to activate it and Escape to dismiss a dialog.
+
+The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. There are no analytics or external requests for fonts or scripts.
 
 ## Manual updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If the counter is in use, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
+Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. During a running or paused session the new version takes effect the next time you open the app. Clearing browser data or losing the cache can load the newest release.
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
+With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. The file includes the app, translations and license, without your session. To keep a version, download it before updating. The saved file stays on that version even when online. Keep the old file and download a new copy for a newer version.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+- **iPhone and iPad** — In Safari, use Share → Add to Home Screen → Add.
+- **Android phones and tablets** — Open Chrome’s menu and choose Install or Add to Home screen.
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+Launch once online from the home screen to cache the app. Website offline caching and manual updates require HTTPS or localhost with service workers enabled. A local network preview over plain HTTP supports timing and downloading the standalone file.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+Automatic uses the browser’s first language or English if unsupported. Choose from 18 languages with the globe. A direct language link such as `?lang=zh-TW` overrides a saved preference for that visit.
 
 ## Development
 
 Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 
 ```sh
+node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
 node tools/preview.mjs
 ```
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Rebuild icons only after changing the icon artwork. Rebuild and commit `offline.html` after changes to the app, version or license. Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument to get a fresh cache.
+
+For the optional browser tests, use a development environment with Playwright and its Chromium browser installed. For example, in a clean checkout with npm available:
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node tools/layout.cjs
+```
+
+With Microsoft Edge already installed, use `node tools/layout.cjs msedge` after installing Playwright. These tests open the standalone file offline. No browser automation code ships with the app.
+
+After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
 
 ## Author and license
 
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md) · [Sources](docs/RIGHTS.md)
