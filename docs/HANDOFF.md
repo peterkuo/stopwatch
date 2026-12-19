@@ -1,5 +1,11 @@
 # webStopwatch 接手紀錄
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 2026-12-19，獨立專案 main，首版 v001，來自相鄰 webapp-kit。開始時讀 [AGENTS.md](../AGENTS.md)、共用庫、[README](../README.md) 和 [來源](RIGHTS.md)，確認工作區。本次黑底、碼表、兩鍵配置是產品需求與設計決策，未變更全域偏好、webTimer 或其他 App。
 
 ## 操作與結構
