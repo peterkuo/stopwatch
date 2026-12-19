@@ -13,9 +13,9 @@ A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, a
 
 The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. The production site loads [GoatCounter](https://www.goatcounter.com/help/privacy) online for page views. It reports a fixed path (`/webStopwatch/`) and title (`webStopwatch`), without query parameters, referring page URLs, readings, laps or button events. Local previews, offline launches and the standalone HTML skip analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitors’ IP addresses for security.
 
-## Manual updates and offline use
+## Updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. During a running or paused session the new version takes effect the next time you open the app. Clearing browser data or losing the cache can load the newest release.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. During a running or paused session the new version takes effect the next time you open the app. Clearing browser data or losing the cache can load the newest release.
 
 With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. The file includes the app, translations and license, without your session. To keep a version, download it before updating. The saved file stays on that version even when online. Keep the old file and download a new copy for a newer version.
 
