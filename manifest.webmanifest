@@ -1,6 +1,6 @@
 {
-  "name": "webStopwatch",
-  "short_name": "webStopwatch",
+  "name": "Lap stopwatch",
+  "short_name": "Lap stopwatch",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }

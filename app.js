@@ -59,6 +59,7 @@ function init() {
     const code = choice || detectLanguage(navigator.languages, navigator.language);
     const t = messages[code];
     document.documentElement.lang = code;
+    updateInstallName(code);
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     el('closeLaps').setAttribute('aria-label',t.close);
     language.options[0].textContent = t.auto;

@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -244,4 +245,12 @@ test('no analytics outside production, in offline files, or when disabled', () =
   scripts[0].onload();
   assert.equal(hits.length,0);
   assert.doesNotMatch(read('sw.js')+read('offline.html'),/goatcounter|gc\.zgo\.at/i);
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });
