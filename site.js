@@ -72,7 +72,7 @@ if (canonical) {
 
 // Count one visible visit, never a timer action or an offline launch.
 if (location.origin === 'https://peterkuo.github.io' &&
-    ['/webStopwatch/', '/webStopwatch/index.html'].includes(location.pathname) &&
+    ['/stopwatch/', '/stopwatch/index.html'].includes(location.pathname) &&
     navigator.onLine !== false) {
   function loadCounter() {
     if (document.visibilityState !== 'visible') return;
@@ -83,7 +83,7 @@ if (location.origin === 'https://peterkuo.github.io' &&
     script.referrerPolicy = 'no-referrer';
     script.dataset.goatcounter = 'https://taione.goatcounter.com/count';
     script.dataset.goatcounterSettings = JSON.stringify({
-      path:'/webStopwatch/', title:'webStopwatch', no_events:true, no_onload:true
+      path:'/stopwatch/', title:'stopwatch', no_events:true, no_onload:true
     });
     script.src = 'https://gc.zgo.at/count.js';
     script.onload = () => {

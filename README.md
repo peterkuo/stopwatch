@@ -1,6 +1,6 @@
-# webStopwatch
+# Lap stopwatch
 
-**[Open webStopwatch](https://peterkuo.github.io/webStopwatch/)** · [Standalone HTML](https://peterkuo.github.io/webStopwatch/offline.html) · [Local preview](http://127.0.0.1:4173/) after starting the server below · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Lap stopwatch](https://peterkuo.github.io/stopwatch/)** · [Standalone HTML](https://peterkuo.github.io/stopwatch/offline.html) · [Local preview](http://127.0.0.1:4173/) after starting the server below · [Browse all apps](https://peterkuo.github.io/apps/)
 
 A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. No account or server is required to use the downloaded file.
 
@@ -11,7 +11,7 @@ A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, a
 - While paused, press **Reset** and confirm to clear the time and laps. Cancel keeps both.
 - With a keyboard, use Tab to focus a button, Enter or Space to activate it and Escape to dismiss a dialog.
 
-The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. The production site loads [GoatCounter](https://www.goatcounter.com/help/privacy) online for page views. It reports a fixed path (`/webStopwatch/`) and title (`webStopwatch`), without query parameters, referring page URLs, readings, laps or button events. Local previews, offline launches and the standalone HTML skip analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitors’ IP addresses for security.
+The display catches up after screen lock or switching apps using the device clock. Changing that clock affects the result. Display resolution does not guarantee timing accuracy. There is no alarm. The current session and language selection stay in local browser storage when available. Clearing site data can erase them. If saving fails, keep the page open. The production site loads [GoatCounter](https://www.goatcounter.com/help/privacy) online for page views. It reports a fixed path (`/stopwatch/`) and title (`stopwatch`), without query parameters, referring page URLs, readings, laps or button events. Local previews, offline launches and the standalone HTML skip analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitors’ IP addresses for security.
 
 ## Updates and offline use
 
@@ -51,7 +51,7 @@ node tools/layout.cjs
 
 With Microsoft Edge already installed, use `node tools/layout.cjs msedge` after installing Playwright. These tests open the standalone file offline. No browser automation code ships with the app.
 
-[GitHub Pages](https://peterkuo.github.io/webStopwatch/) serves the root of `main`. Keep the [sitemap](sitemap.xml) and language links in sync with `locales.js`. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+[GitHub Pages](https://peterkuo.github.io/stopwatch/) serves the root of `main`. Keep the [sitemap](sitemap.xml) and language links in sync with `locales.js`. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
 
 ## Author and license
 

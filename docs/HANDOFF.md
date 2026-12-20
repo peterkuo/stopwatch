@@ -56,3 +56,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - 使用者已明確授權將本次設定存檔並發布 v002，沿用 webTimer 的 taione.goatcounter.com，路徑固定 /webStopwatch/，標題 webStopwatch。僅正式站連線且頁面可見時載入一次。透過官方 filter 和 url，保留停用和機器人判斷，移除查詢字串與來源頁。未修改 webTimer 或共用規則。
 - 本機 Edge 模擬正式路徑，實際載入官方腳本，攔截統計請求未送出。起停、記圈和開啟說明後仍只有一筆，僅含 p、t、s、b、rnd。localhost 無統計。正式站請求和後台入帳待上線核驗。
 - 內建瀏覽器待使用者登入。確認 Search Console 資源為 https://peterkuo.github.io/webStopwatch/，如需 HTML 標記，從該資源取得並放在 index.html 的 web:head 內。不能套用其他專案的驗證碼。依本次發布指示先發布已完成的統計設定，搜尋驗證仍待處理。發布前 14 項 Node 測試與 Edge 14 組視窗 × 18 語系、跨小時、記圈及歸零通過。
+
+## v009 · 直接更名
+
+- webStopwatch 移至 [stopwatch](https://peterkuo.github.io/stopwatch/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
