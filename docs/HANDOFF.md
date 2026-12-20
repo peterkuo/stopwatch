@@ -1,5 +1,9 @@
 # webStopwatch 接手紀錄
 
+## v008 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v005 依開啟方式更新
 
 - 一般分頁在開啟或重載時自動查版，主畫面與獨立安裝版保留舊有 manual 快取，只有從說明按「檢查更新並安裝」才更新。browser 快取獨立，整批取得成功才換版。離線沿用可用快取，下載的 HTML 維持原版。此規則取代下方舊版兩種方式都手動更新的紀錄。
@@ -16,9 +20,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v004，沿用 https://peterkuo.github.io/webStopwatch/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -30,7 +34,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - 橘鍵負責起停與繼續。另一鍵計時中記圈，暫停後才開啟歸零確認，預設焦點在取消。點最後一圈可以看每圈與累計，最新在上方。沒有響鈴、倒數或設定頁。
 - index.html 和 style.css 控制版面，app.js 維護狀態、繪製原創刻度和處理按鍵。讀數依實際錶面寬度保留刻度間隙，避免拿 SVG 群組的零寬度計算縮放。顯示採等寬數字，轉動指標和時間不影響按鈕位置。
 - 依裝置時鐘差值計算時間，畫面重繪頻率不參與累加。手動改時間會影響結果。webStopwatch.session 保存本次狀態和累計圈點，webStopwatch.language 保存語言。允許儲存時可從同來源還原。儲存受阻則提示保持開啟。沒有跨裝置同步。
-- locales.js 含 18 語系。version.js 提供版號。sw.js 以 scope 區隔快取，site.js 僅在按下問號內的更新鍵後查版。計時或暫停期間下載新版，重開才套用。區網 HTTP 可試用碼表與下載，網站離線快取與更新需 localhost 或 HTTPS。
+- locales.js 含 18 語系。version.js 提供版號。sw.js 以 scope 區隔快取，一般分頁開啟或重載時自動查版，安裝版由問號手動更新。計時或暫停期間下載新版，重開才套用。區網 HTTP 可試用碼表與下載，網站離線快取與更新需 localhost 或 HTTPS。
 - 執行指令見 README。更動內容後用 `node tools/offline.mjs` 產生 offline.html 並一起提交，下載檔名為 webStopwatch.html。此檔不含使用者資料、更新機制或統計，內含 MIT 全文。圖示由 tools/icons.mjs 產生。
 
 ## 驗證結果

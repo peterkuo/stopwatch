@@ -62,11 +62,12 @@ test('Help distinguishes installed and browser updates from fixed offline files'
   const page = read('index.html');
   const file = read('offline.html');
   assert.match(page, /id="update".*data-text="checkUpdate"/);
-  assert.match(page, /id="offline"[\s\S]*data-text="updates"[\s\S]*data-text="fixedVersion"/);
+  assert.match(page, /id="update"[\s\S]*?data-text="browserUpdates"[\s\S]*?id="offline"[\s\S]*?data-text="downloadHelp"/);
   assert.match(file, /data-text="fixedVersion"/);
   assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
   for (const t of Object.values(messages)) {
     for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
+    assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
   assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
