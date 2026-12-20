@@ -1,6 +1,6 @@
 # Lap stopwatch
 
-**[Open Lap stopwatch](https://peterkuo.github.io/stopwatch/)** · [Standalone HTML](https://peterkuo.github.io/stopwatch/offline.html) · [Local preview](http://127.0.0.1:4173/) after starting the server below · [Browse all apps](https://peterkuo.github.io/apps/)
+**[Open Lap stopwatch](https://peterkuo.github.io/stopwatch/)** · [Standalone HTML](https://peterkuo.github.io/stopwatch/offline.html) · [Local preview](http://127.0.0.1:4173/) after starting the server below · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A large, high-contrast stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. No account or server is required to use the downloaded file.
 
