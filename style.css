@@ -27,6 +27,8 @@ header { height:48px; padding-inline:clamp(0px,2vw,34px); gap:4px; color:#d5d6d8
 .brand { gap:8px; margin-inline-end:auto; font-size:clamp(1rem,2.2vmin,1.35rem); font-weight:600; letter-spacing:-.03em }
 .brand svg { width:1.55em; color:var(--orange); stroke-width:2.35 }
 small { font-weight:450; font-size:.73em; color:#a4a5aa; letter-spacing:0 }
+.release { white-space:nowrap }
+.credit { color:#8c8e94 }
 svg { width:26px; display:block; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
 button,.language,#offline {
   font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0;
@@ -116,7 +118,7 @@ main {
 }
 @media (max-width:360px) {
   header { padding:0; gap:0 }
-  .brand { gap:5px }
+  .brand { gap:4px; font-size:.875rem; min-width:0 }
 }
 @media (max-height:420px) {
   :root { --top:calc(var(--clear-top) + 6px); --bottom:calc(env(safe-area-inset-bottom,0px) + 6px) }
@@ -145,6 +147,7 @@ a,summary { color:var(--orange); cursor:pointer }
 #update:disabled { opacity:.65 }
 #updateStatus:not(:empty) { display:block; margin-block:.5rem }
 footer { border-top:1px solid #47484a; margin-top:1rem; padding-top:1rem; font-size:.94rem }
+#info footer a { display:flex; align-items:center; width:fit-content; min-height:44px; padding-block:6px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; text-align:end }
 th { color:#bcbdc0; font-weight:500 }

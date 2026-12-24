@@ -870,3 +870,79 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// R042: localized link to TaiOne's public directory in the Help dialog footer.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "View more apps by TaiOne ↗",
+    "moreAppsAria": "View more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（在新分頁開啟）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "moreApps": "Ver más aplicaciones de TaiOne ↗",
+    "moreAppsAria": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "moreApps": "Ver mais aplicativos de TaiOne ↗",
+    "moreAppsAria": "Ver mais aplicativos de TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "moreApps": "Voir d’autres applications de TaiOne ↗",
+    "moreAppsAria": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
+  },
+  "it": {
+    "moreApps": "Vedi altre app di TaiOne ↗",
+    "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "عرض المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "عرض المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
+    "moreAppsAria": "Lihat aplikasi lain dari TaiOne (terbuka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsAria": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่นๆ ของ TaiOne ↗",
+    "moreAppsAria": "ดูแอปอื่นๆ ของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code], labels);

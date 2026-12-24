@@ -1,4 +1,26 @@
-# webStopwatch 接手紀錄
+# stopwatch 接手紀錄
+
+## v011（R042 署名與公開清單連結、知識庫建置與發行前驗收）
+
+- **日期／狀態**：2026-12-25，已完成 `v011` 修補、測試、本機提交並進入發布與清單同步流程（正式網址 `https://peterkuo.github.io/stopwatch/`，分支 `main`）。
+- **本次變更**：
+  - 補齊 **R042** 署名與目錄連結：頁首版號後新增可選取純文字 `<span class="release" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>`（`#version` 僅含 `v011`，`.credit` 色碼 `#8c8e94`；`@media (max-width:360px)` 微調 `.brand` 字級至 `.875rem`、`gap:4px` 以免 320px 溢位）；「？」底部新增 `#moreApps` 連結指向 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`，含 18 語系 `moreApps` 與註明另開分頁的 `moreAppsAria`）。
+  - 同步更新 `tools/verify.mjs` 與 `tools/history.mjs`：改採精確白名單放行上述單一 R042 連結，仍嚴格阻擋其他 `href=`/`src=`；新增 R042 單元測試。
+  - 版號升至 `v011`（`version.js`），執行 `node tools/offline.mjs` 重建 `offline.html`。
+  - 新增 `docs/KNOWLEDGE.md`（三層位階整理本專案憲法、決策與踩坑）。
+  - 已向共通規範立案討論兩項跨專案提案：**R067**（範本預置 R042 與離線／封存白名單）與 **R068**（共用零安裝無頭煙霧驗收工具）。
+- **如何測試與本次結果**：
+  - 離線重建與單元測試：`node tools/offline.mjs`、`node --test tools/verify.mjs`（**21/21 通過**）；`node --check` 8 支 JS 全過；`fixedHTML('v011')` 白名單放行與額外 `href`/`src` 攔截通過。
+  - 無頭瀏覽器（Python Playwright + 系統 Edge，已清理暫存腳本）：無重複 `id`、無根絕對路徑、0 筆 `console.error`/`pageerror`/失敗請求；`1280×800`、`390×844`、`320×568` × 18 語系（含 `ar` RTL）無頁首溢位／重疊或水平溢位、主副按鍵可見；核心流程（開始／記圈／分圈彈窗／暫停重整還原／歸零取消與確認／歷史版本展開 3→9 筆／損壞 `localStorage` 復原／跨小時 `01:00:00.xx`／離線 `offline.html` `file://`）及線上／離線 R042 檢查全數通過。
+  - 本機預覽：`node tools/preview.mjs`（預設 `http://127.0.0.1:4173/`）。
+- **已知限制與實機待測**：
+  - 實機待測：iPhone／iPad Safari、Android 手機／平板 Chrome 及主畫面模式（頂端安全區清晰度、觸控穩定、鎖屏恢復、離線冷啟動、雙快取交替升級）、macOS `⌘S` 與 18 語系母語校對。
+  - Search Console HTML 驗證仍待使用者於登入後處理。
+- **下一步（待使用者拍板）**：
+  - **R053 分享按鈕位置**：本工具屬「純個人即時工具」，建議置於「？」說明頁頂端顯眼處、不加主頁按鍵。
+  - **R037 `from=webApps` 清單來源辨識**：`sw.js` 目前僅辨識 `__launch=browser`/`installed`。
+  - **R034 使用說明重點加粗**：`how`、`limits` 等說明段落目前為純文字，待確認是否改寫 18 語系加粗重點。
+  - **頁首品牌字樣**：`.brand` 仍顯示舊名 `webStopwatch`，保留或與 `/stopwatch/`／18 語在地名對齊待拍板。
 
 ## v008 更新說明（R030）
 

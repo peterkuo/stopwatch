@@ -28,9 +28,24 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const directoryLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/;
+  assert.match(html, directoryLink);
+  assert.doesNotMatch(html.replace(directoryLink, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 version credit and directory link exist in online and offline pages', () => {
+  const moreAppsLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/;
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /<span class="release" dir="ltr"><small id="version"><\/small> <small class="credit">by TaiOne<\/small><\/span>/, file);
+    assert.match(html, moreAppsLink, file);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne') && t.moreApps.includes('↗'), lang + ' moreApps');
+    assert.ok(t.moreAppsAria?.includes('TaiOne') && t.moreAppsAria !== t.moreApps, lang + ' moreAppsAria');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {

@@ -62,6 +62,7 @@ function init() {
     updateInstallName(code);
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     el('closeLaps').setAttribute('aria-label',t.close);
+    el('moreApps').setAttribute('aria-label',t.moreAppsAria);
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);

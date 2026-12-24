@@ -40,6 +40,8 @@ header { height:48px; padding-inline:clamp(0px,2vw,34px); gap:4px; color:#d5d6d8
 .brand { gap:8px; margin-inline-end:auto; font-size:clamp(1rem,2.2vmin,1.35rem); font-weight:600; letter-spacing:-.03em }
 .brand svg { width:1.55em; color:var(--orange); stroke-width:2.35 }
 small { font-weight:450; font-size:.73em; color:#a4a5aa; letter-spacing:0 }
+.release { white-space:nowrap }
+.credit { color:#8c8e94 }
 svg { width:26px; display:block; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
 button,.language,#offline {
   font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0;
@@ -129,7 +131,7 @@ main {
 }
 @media (max-width:360px) {
   header { padding:0; gap:0 }
-  .brand { gap:5px }
+  .brand { gap:4px; font-size:.875rem; min-width:0 }
 }
 @media (max-height:420px) {
   :root { --top:calc(var(--clear-top) + 6px); --bottom:calc(env(safe-area-inset-bottom,0px) + 6px) }
@@ -158,6 +160,7 @@ a,summary { color:var(--orange); cursor:pointer }
 #update:disabled { opacity:.65 }
 #updateStatus:not(:empty) { display:block; margin-block:.5rem }
 footer { border-top:1px solid #47484a; margin-top:1rem; padding-top:1rem; font-size:.94rem }
+#info footer a { display:flex; align-items:center; width:fit-content; min-height:44px; padding-block:6px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; text-align:end }
 th { color:#bcbdc0; font-weight:500 }
@@ -194,7 +197,7 @@ td { border-top:1px solid #37383c; padding:12px 0 }
         <circle cx="16" cy="18.5" r="11.5"/><path d="M13 2h6m-3 0v4m8 4 2.5-2.5M16 18.5l4-6"/>
       </svg>
       webStopwatch
-      <small id="version"></small>
+      <span class="release" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
     </div>
     <label class="language">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -268,6 +271,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
   </dialog>
   <dialog id="history" aria-labelledby="lapsTitle">
@@ -289,7 +293,7 @@ SOFTWARE.</pre></details>
     </form>
   </dialog>
 <script>
-const RELEASE = 'v010';
+const RELEASE = 'v011';
 </script>
 <script>
 'use strict';
@@ -1164,6 +1168,82 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// R042: localized link to TaiOne's public directory in the Help dialog footer.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "View more apps by TaiOne ↗",
+    "moreAppsAria": "View more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（在新分頁開啟）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页中打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "moreApps": "Ver más aplicaciones de TaiOne ↗",
+    "moreAppsAria": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "moreApps": "Ver mais aplicativos de TaiOne ↗",
+    "moreAppsAria": "Ver mais aplicativos de TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "moreApps": "Voir d’autres applications de TaiOne ↗",
+    "moreAppsAria": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
+  },
+  "it": {
+    "moreApps": "Vedi altre app di TaiOne ↗",
+    "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "عرض المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "عرض المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
+    "moreAppsAria": "Lihat aplikasi lain dari TaiOne (terbuka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsAria": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่นๆ ของ TaiOne ↗",
+    "moreAppsAria": "ดูแอปอื่นๆ ของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1265,6 +1345,7 @@ function init() {
     updateInstallName(code);
     document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
     el('closeLaps').setAttribute('aria-label',t.close);
+    el('moreApps').setAttribute('aria-label',t.moreAppsAria);
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
