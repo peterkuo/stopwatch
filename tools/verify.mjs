@@ -306,4 +306,48 @@ test('browser launches advance independently from installed windows, including o
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
   assert.deepEqual(state,{manual:1,browser:3});
+  // R037: from=webApps routes to browser cache without advancing installed cache and cleans URL.
+  online=4;
+  const fromDir = await open('?from=webApps&lang=zh-TW');
+  assert.match(fromDir, /__assets=browser.*4$/);
+  assert.match(fromDir, /__fromWebApps=true/);
+  assert.match(fromDir, /delete\("from"\)/);
+  assert.deepEqual(state,{manual:1,browser:4});
+});
+
+test('R037 from=webApps overrides standalone display mode and cleans internal params', () => {
+  const replaced = [], primed = [];
+  const elements = {update:{hidden:false}, updateStatus:{dataset:{}}, language:{addEventListener(){}}, info:{open:false}};
+  const hint = {dataset:{text:'browserUpdates'}, textContent:''};
+  const document = {documentElement:{lang:'zh-TW'}, visibilityState:'visible',
+    getElementById:id => elements[id], querySelector:s => s === '[data-text="browserUpdates"]' ? hint : null};
+  const active = {postMessage(msg){ primed.push(msg); }};
+  const navigator = {standalone:true, serviceWorker:{controller:null, register:async () => ({}), ready:Promise.resolve({active})}};
+  const history = {state:null, replaceState(_s,_t,url){ replaced.push(url); }};
+  runInNewContext(read('site.js'), {
+    document, navigator, messages, RELEASE:'v012', watch:initialWatch(), history, window:{},
+    matchLanguage:() => null, URLSearchParams, URL, MessageChannel, setTimeout, clearTimeout,
+    location:{protocol:'https:', href:'https://peterkuo.github.io/stopwatch/?lang=zh-TW&from=webApps&__launch=browser', search:'?lang=zh-TW&from=webApps&__launch=browser'}
+  });
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.deepEqual(replaced, ['https://peterkuo.github.io/stopwatch/?lang=zh-TW']);
+  return new Promise(resolve => setImmediate(() => {
+    assert.deepEqual(primed, ['prime-browser']);
+    resolve();
+  }));
+});
+
+test('R053 share button at top of Help and R034 bold key points in all 18 languages', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /<dialog id="info"[\s\S]*?<\/form>\s*<div class="share-box">[\s\S]*?id="share"[\s\S]*?data-text="how"/, file);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share', 'shareCopied', 'shareFallback']) assert.ok(t[key]?.trim(), lang + ' ' + key);
+    for (const key of ['how', 'limits']) {
+      const count = (t[key].match(/\*\*/g) || []).length;
+      assert.ok(count >= 2 && count % 2 === 0, lang + ' ' + key + ' bold markers');
+    }
+  }
 });

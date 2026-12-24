@@ -37,6 +37,25 @@ function restore(raw) {
   return initialWatch();
 }
 
+function setRichText(node, text) {
+  if (typeof text !== 'string' || !text.includes('**')) {
+    node.textContent = text;
+    return;
+  }
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  node.replaceChildren();
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(parts[i]));
+    }
+  }
+}
+
 let watch = initialWatch();
 if (typeof module !== 'undefined') module.exports = {initialWatch, reading, toggle, record, format, restore};
 if (typeof document !== 'undefined') init();
@@ -66,7 +85,8 @@ function init() {
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+    el('shareStatus').textContent = '';
     controls();
   }
   language.onchange = () => {
@@ -84,6 +104,26 @@ function init() {
   };
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
   el('help').onclick = () => openDialog(dialog);
+  const shareUrl = 'https://peterkuo.github.io/stopwatch/';
+  const shareStatus = el('shareStatus');
+  el('share').onclick = async () => {
+    const t = words();
+    shareStatus.textContent = '';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: shareUrl });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      shareStatus.textContent = t.shareCopied;
+    } catch {
+      shareStatus.textContent = t.shareFallback + ' ' + shareUrl;
+    }
+  };
 
 
   const dial = el('face').parentElement;
@@ -118,6 +158,7 @@ function init() {
   }
 
   function openDialog(panel) {
+    if (panel === dialog) shareStatus.textContent = '';
     panel.showModal();
     panel.scrollTop = 0;
   }

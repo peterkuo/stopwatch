@@ -148,6 +148,14 @@ form button { font-size:2rem }
 h2 { font-size:1.35rem; margin:0 }
 h3 { margin-bottom:.25rem }
 p { margin-top:.3rem; color:#d1d2d5 }
+dialog strong { color:#fff; font-weight:650 }
+.share-box { margin:.35rem 0 .8rem }
+#share {
+  width:100%; min-height:48px; font:600 1rem/1.35 system-ui,sans-serif; border-radius:1rem;
+  background:#26272b; border:1px solid #44464b; padding:10px 14px; text-align:center;
+}
+#share:active { background:#343539 }
+#shareStatus:not(:empty) { display:block; margin-top:.45rem; font-size:.9rem; color:#ffba7e; user-select:text }
 a,summary { color:var(--orange); cursor:pointer }
 #update,#offline,#confirmReset button {
   width:100%; min-height:52px; font:600 1rem/1.35 system-ui,sans-serif; border-radius:1rem;
@@ -245,6 +253,10 @@ td { border-top:1px solid #37383c; padding:12px 0 }
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close" autofocus>×</button>
     </form>
+    <div class="share-box">
+      <button id="share" type="button" data-text="share">Share this app</button>
+      <span id="shareStatus" role="status"></span>
+    </div>
     <p data-text="how"></p>
     <p data-text="limits"></p>
     <p data-text="fixedVersion"></p>
@@ -293,7 +305,7 @@ SOFTWARE.</pre></details>
     </form>
   </dialog>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
@@ -1244,6 +1256,136 @@ for (const [code, labels] of Object.entries({
     "moreAppsAria": "ดูแอปอื่นๆ ของ TaiOne (เปิดในแท็บใหม่)"
   }
 })) Object.assign(messages[code], labels);
+
+// R053 (Share button in Help) & R034 (selective bold key points in Help).
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFallback": "Copy link:",
+    "how": "Tap **Start** to time. **Lap** marks a split without stopping. Tap the **latest lap** to see all times. **Pause** to resume or **Reset**.",
+    "limits": "After screen lock or switching apps, the display catches up using the **device clock**. Changing that clock affects the time. Your session stays on **this device** if storage is available."
+  },
+  "zh-TW": {
+    "share": "分享這個工具",
+    "shareCopied": "已複製連結。",
+    "shareFallback": "請複製連結：",
+    "how": "按**「開始」**計時。途中按**「記圈」**就能記下這一段，碼表會繼續走。點錶面上的**單圈時間**可看全部紀錄。**暫停**後可繼續或**歸零**。",
+    "limits": "鎖定螢幕或切換 App 後，回來時碼表會依**裝置時間**補算。調整系統時間會影響結果。裝置允許儲存時，會在**本機**保留這次計時。"
+  },
+  "zh-CN": {
+    "share": "分享这个工具",
+    "shareCopied": "已复制链接。",
+    "shareFallback": "请复制链接：",
+    "how": "点**“开始”**计时。点**“计圈”**记录一段时间，秒表会继续走。点表盘上的**单圈时间**查看所有记录。**暂停**后可继续或**归零**。",
+    "limits": "锁屏或切换应用后，返回时按**设备时间**补算。更改系统时间会影响结果。设备允许存储时会在**本地**保留本次计时。"
+  },
+  "ja": {
+    "share": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFallback": "リンクをコピー：",
+    "how": "**開始**で計測します。**ラップ**を押すと計測を続けながら区間を記録します。**直近のラップ**を押すと一覧が開きます。**一時停止**後に再開または**リセット**できます。",
+    "limits": "画面ロックやアプリの切り替えから戻ると**端末の時計**で再計算します。時計の変更は結果に影響します。保存が許可されていれば**端末**に記録が残ります。"
+  },
+  "ko": {
+    "share": "이 앱 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFallback": "링크 복사:",
+    "how": "**시작**을 누르세요. **랩**을 누르면 측정을 멈추지 않고 구간을 기록합니다. **최근 랩**을 누르면 전체 기록이 열립니다. **일시 정지** 후 계속하거나 **초기화**할 수 있습니다.",
+    "limits": "화면 잠금이나 앱 전환 후 돌아오면 **기기 시계**로 다시 계산합니다. 시계를 바꾸면 결과가 달라집니다. 저장이 허용되면 **이 기기**에 기록을 보관합니다."
+  },
+  "es": {
+    "share": "Compartir esta aplicación",
+    "shareCopied": "Enlace copiado.",
+    "shareFallback": "Copiar enlace:",
+    "how": "Pulsa **Iniciar**. **Vuelta** registra un tramo sin parar el cronómetro. Toca la **última vuelta** para verlas todas. En **pausa** puedes seguir o **reiniciar**.",
+    "limits": "Al volver tras bloquear la pantalla o cambiar de aplicación, se recalcula el tiempo con el **reloj del dispositivo**. Cambiarlo afecta al resultado. La sesión se guarda en **el dispositivo** si está permitido."
+  },
+  "pt": {
+    "share": "Compartilhar este aplicativo",
+    "shareCopied": "Link copiado.",
+    "shareFallback": "Copiar link:",
+    "how": "Toque em **Iniciar**. **Volta** registra um trecho sem parar o cronômetro. Toque na **última volta** para ver todas. Após **pausar**, pode retomar ou **zerar**.",
+    "limits": "Ao voltar após bloquear a tela ou trocar de aplicativo, o tempo é recalculado pelo **relógio do dispositivo**. Alterá-lo afeta o resultado. A sessão fica salva **no dispositivo** se permitido."
+  },
+  "fr": {
+    "share": "Partager cette application",
+    "shareCopied": "Lien copié.",
+    "shareFallback": "Copier le lien :",
+    "how": "Appuyez sur **Départ**. **Tour** enregistre un temps sans arrêter le chronomètre. Touchez le **dernier tour** pour les voir tous. En **pause**, reprenez ou **effacez** le temps.",
+    "limits": "Après verrouillage ou changement d’application, le temps est recalculé avec **l’horloge de l’appareil**. La modifier fausse le résultat. La session reste sur **l’appareil** si le stockage est autorisé."
+  },
+  "de": {
+    "share": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFallback": "Link kopieren:",
+    "how": "Mit **Start** geht es los. **Runde** erfasst eine Zwischenzeit, während die Uhr weiterläuft. Die **letzte Runde** öffnet die Liste. Nach einer **Pause** kannst du fortfahren oder die Uhr **zurückstellen**.",
+    "limits": "Nach einer Bildschirmsperre oder einem App-Wechsel wird die Zeit anhand der **Geräteuhr** nachgeführt. Änderungen der Uhrzeit verfälschen das Ergebnis. Die Messung wird nach Möglichkeit **lokal** gespeichert."
+  },
+  "it": {
+    "share": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFallback": "Copia link:",
+    "how": "Tocca **Avvia**. **Giro** registra un intervallo senza fermare il cronometro. Tocca **l’ultimo giro** per vederli tutti. In **pausa** puoi riprendere o **azzerare**.",
+    "limits": "Dopo il blocco dello schermo o un cambio di app, il tempo si aggiorna in base **all’orologio del dispositivo**. Modificarlo altera il risultato. Se consentito, la sessione viene salvata **sul dispositivo**."
+  },
+  "ru": {
+    "share": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFallback": "Скопируйте ссылку:",
+    "how": "Нажмите **«Старт»**. **«Круг»** отмечает время без остановки. Коснитесь **последнего круга**, чтобы увидеть список. После **паузы** можно продолжить или **сбросить** время.",
+    "limits": "После блокировки экрана или смены приложения время пересчитывается по **часам устройства**. Перевод часов влияет на результат. Если разрешено, данные сохраняются **на устройстве**."
+  },
+  "tr": {
+    "share": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFallback": "Bağlantıyı kopyala:",
+    "how": "**Başlat**’a dokunun. **Tur**, sayacı durdurmadan süreyi kaydeder. Tümünü görmek için **son tura** dokunun. **Duraklatınca** sürdürebilir veya **sıfırlayabilirsiniz**.",
+    "limits": "Ekran kilidinden veya başka bir uygulamadan dönünce süre **cihaz saatine** göre hesaplanır. Saati değiştirmek sonucu etkiler. İzin varsa oturum **cihazda** saklanır."
+  },
+  "ar": {
+    "share": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFallback": "انسخ الرابط:",
+    "how": "اضغط على **بدء**. سجّل **لفة** دون إيقاف الساعة. اضغط على **آخر لفة** لعرض جميع اللفات. بعد **الإيقاف المؤقت** يمكنك المتابعة أو **التصفير**.",
+    "limits": "عند العودة بعد قفل الشاشة أو تبديل التطبيق يُحسب الوقت حسب **ساعة الجهاز**. تغيير الساعة يؤثر في النتيجة. تُحفظ الجلسة على **جهازك** إذا سُمح بذلك."
+  },
+  "hi": {
+    "share": "इस ऐप को साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFallback": "लिंक कॉपी करें:",
+    "how": "**शुरू करें** दबाएँ। **लैप** दबाने से घड़ी रोके बिना एक दौर दर्ज होता है। सभी दौर देखने के लिए **आखिरी लैप** दबाएँ। **रोकने** के बाद फिर से चलाएँ या **रीसेट** करें।",
+    "limits": "स्क्रीन लॉक करने या ऐप बदलने के बाद लौटने पर समय की गणना **डिवाइस की घड़ी** से होती है। घड़ी बदलने से नतीजा बदलता है। अनुमति मिलने पर सत्र **इसी डिवाइस** पर सहेजा जाता है।"
+  },
+  "bn": {
+    "share": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFallback": "লিঙ্ক কপি করুন:",
+    "how": "**শুরু** চাপুন। ঘড়ি না থামিয়ে সময় লিখে রাখতে **ল্যাপ** চাপুন। সব সময় দেখতে **শেষ ল্যাপে** চাপুন। **থামার** পরে আবার চালান বা **রিসেট** করুন।",
+    "limits": "স্ক্রিন লক বা অ্যাপ বদলানোর পর ফিরে এলে **ডিভাইসের ঘড়ি** থেকে সময় হিসাব করা হয়। ঘড়ি বদলালে ফল বদলায়। অনুমতি থাকলে সেশন **এই ডিভাইসে** থাকে।"
+  },
+  "id": {
+    "share": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFallback": "Salin tautan:",
+    "how": "Ketuk **Mulai**. **Putaran** mencatat waktu tanpa menghentikan stopwatch. Ketuk **putaran terakhir** untuk melihat semuanya. Setelah **jeda**, lanjutkan atau **atur ulang**.",
+    "limits": "Setelah layar terkunci atau berpindah aplikasi, waktu dihitung kembali dengan **jam perangkat**. Mengubah jam memengaruhi hasil. Sesi disimpan **di perangkat** jika diizinkan."
+  },
+  "vi": {
+    "share": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFallback": "Sao chép liên kết:",
+    "how": "Nhấn **Bắt đầu**. Nhấn **Vòng** để ghi một chặng mà đồng hồ vẫn chạy. Chạm **vòng gần nhất** để xem tất cả. Sau khi **tạm dừng**, hãy tiếp tục hoặc **đặt lại**.",
+    "limits": "Khi trở lại sau khi khóa màn hình hoặc chuyển ứng dụng, thời gian được tính theo **đồng hồ thiết bị**. Chỉnh giờ sẽ ảnh hưởng kết quả. Phiên được lưu **trên thiết bị** nếu được phép."
+  },
+  "th": {
+    "share": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFallback": "คัดลอกลิงก์:",
+    "how": "แตะ**เริ่ม** แล้วแตะ**รอบ**เพื่อบันทึกโดยไม่หยุดเวลา แตะ**รอบล่าสุด**เพื่อดูทั้งหมด หลัง**หยุดชั่วคราว**ให้จับเวลาต่อหรือ**รีเซ็ต**",
+    "limits": "เมื่อกลับมาหลังล็อกหน้าจอหรือสลับแอป เวลาจะคำนวณตาม**นาฬิกาของอุปกรณ์** การเปลี่ยนเวลามีผลต่อการจับเวลา ระบบจะบันทึกไว้**ในอุปกรณ์**หากได้รับอนุญาต"
+  }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1320,6 +1462,25 @@ function restore(raw) {
   return initialWatch();
 }
 
+function setRichText(node, text) {
+  if (typeof text !== 'string' || !text.includes('**')) {
+    node.textContent = text;
+    return;
+  }
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  node.replaceChildren();
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(parts[i]));
+    }
+  }
+}
+
 let watch = initialWatch();
 if (typeof module !== 'undefined') module.exports = {initialWatch, reading, toggle, record, format, restore};
 if (typeof document !== 'undefined') init();
@@ -1349,7 +1510,8 @@ function init() {
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+    el('shareStatus').textContent = '';
     controls();
   }
   language.onchange = () => {
@@ -1367,6 +1529,26 @@ function init() {
   };
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
   el('help').onclick = () => openDialog(dialog);
+  const shareUrl = 'https://peterkuo.github.io/stopwatch/';
+  const shareStatus = el('shareStatus');
+  el('share').onclick = async () => {
+    const t = words();
+    shareStatus.textContent = '';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: shareUrl });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      shareStatus.textContent = t.shareCopied;
+    } catch {
+      shareStatus.textContent = t.shareFallback + ' ' + shareUrl;
+    }
+  };
 
 
   const dial = el('face').parentElement;
@@ -1401,6 +1583,7 @@ function init() {
   }
 
   function openDialog(panel) {
+    if (panel === dialog) shareStatus.textContent = '';
     panel.showModal();
     panel.scrollTop = 0;
   }

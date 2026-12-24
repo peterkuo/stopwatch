@@ -4,8 +4,18 @@ function canApplyUpdate() {
   return !watch.running && watch.elapsed === 0 && !watch.laps.length;
 }
 
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const launchParams = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;
+const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
+  launchParams?.get('from') === 'webApps';
+if (location.protocol !== 'file:' && typeof history !== 'undefined' &&
+    (launchParams?.get('from') === 'webApps' || launchParams?.has('__launch'))) {
+  const cleanUrl = new URL(location.href);
+  if (cleanUrl.searchParams.get('from') === 'webApps') cleanUrl.searchParams.delete('from');
+  cleanUrl.searchParams.delete('__launch');
+  history.replaceState(history.state, '', cleanUrl.href);
+}
+const installedMode = !fromWebApps && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
@@ -26,7 +36,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    const text = messages[document.documentElement.lang].updates;
+    if (typeof setRichText === 'function') setRichText(hint, text);
+    else hint.textContent = text;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

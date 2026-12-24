@@ -1,5 +1,21 @@
 # stopwatch 接手紀錄
 
+## v012（R037 清單入口、R053 說明頂端分享鍵、R034 說明重點粗體）
+
+- **日期／狀態**：2026-12-25，已完成 `v012` 實作、離線重建、測試與 `main` 提交發布（正式網址 `https://peterkuo.github.io/stopwatch/`）。
+- **本次變更**：
+  - **R037 `from=webApps`**：`sw.js` 與 `site.js` 辨識 `from=webApps`，即使於獨立視窗亦優先走 `browser` 自動查版快取、隱藏手動更新鈕，不改寫 `manual` 安裝版快取，並透過 `history.replaceState` 清除 `from`／`__launch` 內部參數（保留 `?lang=`）。
+  - **R053 分享按鈕**：於「？」說明頁頂端新增 `#share` 按鈕（線上版與離線單檔皆可用），依序使用原生 `navigator.share` → 剪貼簿複製 → 可選取網址回退，只分享公開正式網址 `https://peterkuo.github.io/stopwatch/`，不增加主頁按鈕（18 語系翻譯）。
+  - **R034 說明重點粗體**：`app.js` 新增安全 `setRichText()`（無 `innerHTML`）將 `**...**` 轉為 `<strong>`，補齊 18 語系 `how` 與 `limits` 重點加粗。
+  - **頁首品牌拍板**：維持精簡固定寬度 `webStopwatch`（`dir="ltr"`），避免 320px 頁首因長譯名與 `v012 by TaiOne` 衝突；分頁標題與主畫面名稱持續採用 18 語 `home-names.js`。
+  - 版號預編 `v012`（`version.js`），執行 `node tools/offline.mjs` 重建 `offline.html`，並壓縮更新 `docs/KNOWLEDGE.md`。
+- **如何測試與本次結果**：
+  - `node tools/offline.mjs`、`node --check` 8 支 JS 全過、`node --test tools/verify.mjs` **23/23 通過**（含 R037、R053、R034、R042 測試）。
+  - 無頭瀏覽器（Python Playwright + 系統 Edge，已刪暫存腳本）：HTTP 與離線 `file://` 0 筆 `console.error`/`pageerror`/失敗請求；R037 參數清除、R053 分享回饋與重開清除、R034 `<strong>` 渲染（無殘留 `**`）；`1280×800`、`390×844`、`320×568` × 18 語系無溢位或重疊。
+  - 本機預覽：`node tools/preview.mjs`（預設 `http://127.0.0.1:4173/`）。
+- **已知限制與下一步**：
+  - 實機待測：iPhone／iPad Safari、Android Chrome 與主畫面模式（含原生分享選單、安全區、鎖屏補算、雙快取交替升級）、macOS `⌘S`、18 語系母語校對與 Search Console HTML 驗證。
+
 ## v011（R042 署名與公開清單連結、知識庫建置與發行前驗收）
 
 - **日期／狀態**：2026-12-25，已完成 `v011` 修補、測試、本機提交並進入發布與清單同步流程（正式網址 `https://peterkuo.github.io/stopwatch/`，分支 `main`）。
