@@ -1,5 +1,25 @@
 # stopwatch 接手紀錄
 
+## v013（R2 規範升級、UI/UX 微互動打磨、CI 與封存 v012）
+
+- **日期／狀態**：2026-12-25，依 `webapp-kit` `d6540e5`（R2 規範）完成升級、UI 打磨、封存 `v012`（`history/v012.html`）、GitHub Actions CI 與 `main` 發布（正式網址 `https://peterkuo.github.io/stopwatch/`）。
+- **本次變更**：
+  - **四層知識庫**：`docs/KNOWLEDGE.md` 對齊 `webapp-kit/template/docs/KNOWLEDGE.md` 四層結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區），壓縮精簡 ≤ 150 行。
+  - **穩健性底線（防禦性前端）**：`webStopwatch.session` 新增 `schemaVersion: 1`，`restore()` 向後相容遷移無版號舊資料、損毀 JSON 或未知更高版本安全降級不白屏；新增全域 `error` / `unhandledrejection` 逃生出口 `#fatalNotice`（忽略跨網域廣告攔截與 `ResizeObserver` 雜訊，提供 ≥44×44px「重設設定」與「重新載入」按鈕，只清除本 App 兩把 key、不使用 `localStorage.clear()` 或 `location.reload()`，補齊 18 語系翻譯）；確認 Zero CDN Drift。
+  - **系列一致性與 UI/UX 打磨**：
+    - `style.css` 對齊共用 Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min:44px`）與 `@media (prefers-reduced-motion: reduce)`；停用副按鍵文字提亮 `#b6b8be` 通過 WCAG AA（≥ 4.5:1）。
+    - R053 `#share` 升級為帶線條分享圖示與低調橘調細框；複製成功改以 `<dialog id="info">` 內不擠動版面的浮動 `.toast` 顯示並於約 1.8 秒自動淡出，剪貼簿失敗時才顯示可全選複製的 `#shareStatus`。
+    - 補齊 `?` 快捷鍵開說明（原生 `Esc` 關彈窗、`Ctrl/⌘+S` 存離線單檔）、非破壞性彈窗（`#info`/`#history`）點擊 backdrop 關閉（`#confirmReset` 保留防誤觸）；sticky header 加上 `z-index:2` 與分隔底線並修正關閉鍵焦點外框間距；補齊桌機 `@media (hover: hover)` 微回饋與純 `opacity` 對話框淡入。
+    - `index.html`（`web:head`）補齊 `og:type`、`og:title`、`og:description`、`og:url`、`og:image`；`#notice` 改用不裁切的 `position:fixed` 圓角提示。
+  - **歷史封存與 CI**：以真實發布提交 `e09b215` 封存 `history/v012.html` 並更新 `history/index.json`（共 12 筆）；新增 `.github/workflows/verify.yml`（執行 `node --test tools/verify.mjs`、`node tools/layout.cjs` 與部署後 Pages 版本檢查）。
+  - **公開清單同步**：本輪未修改 `webApps` 目錄（待協調者批次同步）。
+- **如何測試與本次結果**：
+  - `node tools/offline.mjs`、`node --check` 全部 `.js`/`.mjs`/`.cjs` 語法全過、`node --test tools/verify.mjs` **24/24 通過**（新增 `schemaVersion` 遷移／降級與 R2 tokens／OG／toast／recovery 測試）。
+  - 無頭 Edge（暫存腳本，已刪）：HTTP 與離線 `file://` 0 筆 `console.error`/`pageerror`/失敗請求；`1280×800`、`390×844`、`320×568` × 18 語系無溢位／重疊／位移；`?` / `Esc` / `Ctrl+S` / backdrop 行為、R053 分享三分支與 1.8s 零位移 Toast、舊版 `schemaVersion` 遷移與跨小時重整還原、歷史版本 12 筆含 `v012`、全域逃生出口 `#fatalReset` 保留他鍵皆 PASS。
+  - 本機預覽：`node tools/preview.mjs`（預設 `http://127.0.0.1:4173/`）。
+- **已知限制與下一步**：
+  - 實機待測：iPhone／iPad Safari、Android Chrome 與主畫面模式（原生分享選單、安全區、鎖屏補算、雙快取交替升級）、macOS `⌘S`、18 語系母語校對與 Search Console HTML 驗證。
+
 ## v012（R037 清單入口、R053 說明頂端分享鍵、R034 說明重點粗體）
 
 - **日期／狀態**：2026-12-25，已完成 `v012` 實作、離線重建、測試與 `main` 提交發布（正式網址 `https://peterkuo.github.io/stopwatch/`）。

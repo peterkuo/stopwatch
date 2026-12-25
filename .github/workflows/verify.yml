@@ -1,0 +1,48 @@
+name: Verify Web App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Static & offline verification
+        run: node --test tools/verify.mjs
+      - name: Headless browser layout & regression test
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
+          node tools/layout.cjs
+      - name: Post-deploy Pages smoke check (public main push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+        continue-on-error: true
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          sleep 20
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            const expected = readFileSync('version.js', 'utf8').match(/RELEASE\s*=\s*'([^']+)'/)?.[1] || '';
+            const base = 'https://${OWNER}.github.io/${REPO}/';
+            const [home, ver, offline] = await Promise.all([
+              fetch(base),
+              fetch(base + 'version.js'),
+              fetch(base + 'offline.html')
+            ]);
+            const issues = [];
+            if (!home.ok) issues.push('index HTTP ' + home.status);
+            if (!ver.ok) issues.push('version.js HTTP ' + ver.status);
+            if (!offline.ok) issues.push('offline.html HTTP ' + offline.status);
+            const verText = ver.ok ? await ver.text() : '';
+            if (expected && !verText.includes(expected)) issues.push('version mismatch: expected ' + expected);
+            if (issues.length) { console.error('FAIL pages-smoke:', issues.join('; ')); process.exit(1); }
+            console.log('PASS pages-smoke:', base, expected || 'ok');
+          "

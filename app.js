@@ -1,7 +1,9 @@
 'use strict';
 
+const SCHEMA_VERSION = 1;
+
 function initialWatch() {
-  return {running:false, elapsed:0, started:0, laps:[]};
+  return {schemaVersion:SCHEMA_VERSION, running:false, elapsed:0, started:0, laps:[]};
 }
 
 // Record timestamps only at state transitions. Frames never advance the clock.
@@ -31,8 +33,13 @@ function restore(raw) {
   try {
     const w = JSON.parse(raw);
     const valid = n => Number.isSafeInteger(n) && n >= 0;
-    if (w && typeof w.running === 'boolean' && valid(w.elapsed) && valid(w.started) &&
-        Array.isArray(w.laps) && w.laps.every(valid)) return w;
+    if (!w || typeof w !== 'object' || Array.isArray(w)) return initialWatch();
+    const hasSchema = Object.prototype.hasOwnProperty.call(w, 'schemaVersion');
+    if (hasSchema && w.schemaVersion !== SCHEMA_VERSION) return initialWatch();
+    if (typeof w.running === 'boolean' && valid(w.elapsed) && valid(w.started) &&
+        Array.isArray(w.laps) && w.laps.every(valid)) {
+      return {schemaVersion:SCHEMA_VERSION, running:w.running, elapsed:w.elapsed, started:w.started, laps:w.laps};
+    }
   } catch {}
   return initialWatch();
 }
@@ -57,7 +64,7 @@ function setRichText(node, text) {
 }
 
 let watch = initialWatch();
-if (typeof module !== 'undefined') module.exports = {initialWatch, reading, toggle, record, format, restore};
+if (typeof module !== 'undefined') module.exports = {SCHEMA_VERSION, initialWatch, reading, toggle, record, format, restore};
 if (typeof document !== 'undefined') init();
 
 function init() {
@@ -68,11 +75,31 @@ function init() {
   const key = 'webStopwatch.session';
   let temporary = false;
   try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
-  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  const params = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;
+  let choice = matchLanguage(params?.get('lang'));
   try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+  const shareStatus = el('shareStatus');
+  const shareToast = el('shareToast');
+  let toastTimer;
+  function clearShareFeedback() {
+    clearTimeout(toastTimer);
+    shareStatus.textContent = '';
+    shareStatus.hidden = true;
+    shareToast.classList.remove('show');
+    shareToast.textContent = '';
+  }
+  function showToast(text) {
+    clearTimeout(toastTimer);
+    shareToast.textContent = text;
+    shareToast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      shareToast.classList.remove('show');
+    }, 1800);
+  }
 
   function translate() {
     const code = choice || detectLanguage(navigator.languages, navigator.language);
@@ -86,7 +113,7 @@ function init() {
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
     for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
-    el('shareStatus').textContent = '';
+    clearShareFeedback();
     controls();
   }
   language.onchange = () => {
@@ -105,10 +132,9 @@ function init() {
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
   el('help').onclick = () => openDialog(dialog);
   const shareUrl = 'https://peterkuo.github.io/stopwatch/';
-  const shareStatus = el('shareStatus');
   el('share').onclick = async () => {
     const t = words();
-    shareStatus.textContent = '';
+    clearShareFeedback();
     if (navigator.share) {
       try {
         await navigator.share({ title: document.title, url: shareUrl });
@@ -119,9 +145,10 @@ function init() {
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      shareStatus.textContent = t.shareCopied;
+      showToast(t.shareCopied);
     } catch {
       shareStatus.textContent = t.shareFallback + ' ' + shareUrl;
+      shareStatus.hidden = false;
     }
   };
 
@@ -158,10 +185,11 @@ function init() {
   }
 
   function openDialog(panel) {
-    if (panel === dialog) shareStatus.textContent = '';
+    if (panel === dialog) clearShareFeedback();
     panel.showModal();
     panel.scrollTop = 0;
   }
+  dialog.addEventListener('close', clearShareFeedback);
 
   function save() {
     try {
@@ -278,9 +306,68 @@ function init() {
   };
 
   // Native buttons handle Enter and Space. Holding Enter must not repeat actions.
+  // '?' opens Help; native <dialog> handles Escape to dismiss.
   document.addEventListener('keydown', event => {
     if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
+    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+    if (event.key === '?' && !dialog.open && !el('history').open && !el('confirmReset').open) {
+      event.preventDefault();
+      openDialog(dialog);
+    }
   });
+  // Allow tapping outside non-destructive dialogs to close them (never Confirm Reset).
+  for (const panel of [dialog, el('history')]) {
+    let pressedOutside = false;
+    panel.addEventListener('pointerdown', event => { pressedOutside = event.target === panel; });
+    panel.addEventListener('click', event => {
+      if (pressedOutside && event.target === panel) panel.close();
+      pressedOutside = false;
+    });
+  }
+  function installRecovery() {
+    const panel = el('fatalNotice');
+    const resetBtn = el('fatalReset');
+    const reloadBtn = el('fatalReload');
+    if (!panel || !resetBtn || !reloadBtn) return;
+    const show = () => {
+      try {
+        const t = (typeof messages !== 'undefined' && messages[document.documentElement.lang]) || {};
+        el('fatalText').textContent = t.fatalTitle || 'Something went wrong.';
+        resetBtn.textContent = t.fatalReset || 'Reset settings';
+        reloadBtn.textContent = t.fatalReload || 'Reload';
+      } catch {}
+      panel.hidden = false;
+    };
+    const shouldIgnore = message => {
+      const text = String(message || '');
+      return !text || text === 'Script error.' || /ResizeObserver loop/i.test(text);
+    };
+    window.addEventListener('error', event => {
+      if (event && event.filename && location.origin && location.origin !== 'null' && !event.filename.startsWith(location.origin)) return;
+      if (shouldIgnore(event && event.message) && !(event && event.error)) return;
+      show();
+    });
+    window.addEventListener('unhandledrejection', event => {
+      const reason = event && event.reason;
+      if (reason && reason.name === 'AbortError') return;
+      show();
+    });
+    resetBtn.onclick = () => {
+      try { localStorage.removeItem(key); } catch {}
+      try { localStorage.removeItem(storageKey); } catch {}
+      watch = initialWatch();
+      choice = null;
+      temporary = false;
+      panel.hidden = true;
+      try { translate(); } catch {}
+      try { refresh(); } catch {}
+    };
+    reloadBtn.onclick = () => {
+      try { window.location.assign(window.location.href); } catch {}
+    };
+  }
   function sync() {
     if (!temporary) {
       try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
@@ -295,6 +382,7 @@ function init() {
   const layout = () => { fitKeys(); fitReading(); };
   window.addEventListener('resize',layout);
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(dial);
+  installRecovery();
   drawScale();
   translate();
   fitReading();

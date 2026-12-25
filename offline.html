@@ -21,9 +21,16 @@
 :root {
   color-scheme:dark;
   font:100%/1.5 system-ui,sans-serif;
-  background:#000;
-  color:#f7f8fa;
-  --orange:#ff902f;
+  --bg:#000;
+  --surface:#191a1c;
+  --ink:#f7f8fa;
+  --accent:#ff902f;
+  --orange:var(--accent);
+  --line:#3c3d41;
+  --radius:24px;
+  --tap-min:44px;
+  background:var(--bg);
+  color:var(--ink);
   --top:calc(var(--clear-top) + clamp(10px,2dvh,24px));
   --bottom:calc(env(safe-area-inset-bottom,0px) + clamp(14px,3dvh,44px));
   --height:calc(100dvh - var(--top) - var(--bottom) - 48px);
@@ -45,7 +52,7 @@ small { font-weight:450; font-size:.73em; color:#a4a5aa; letter-spacing:0 }
 svg { width:26px; display:block; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
 button,.language,#offline {
   font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0;
-  min-width:46px; min-height:46px; border-radius:50%; display:grid; place-items:center;
+  min-width:max(46px,var(--tap-min)); min-height:max(46px,var(--tap-min)); border-radius:50%; display:grid; place-items:center;
   touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none;
 }
 [hidden] { display:none !important }
@@ -93,7 +100,7 @@ main {
 .running #state::before { background:var(--orange); box-shadow:0 0 2cqw #ff8a325e }
 .paused #state::before { background:linear-gradient(90deg,currentColor 36%,transparent 36% 64%,currentColor 64%); border-radius:0; height:2.5cqw }
 #last {
-  top:71%; min-height:44px; gap:1.3cqw; border-radius:60px; padding:1cqw 2.5cqw;
+  top:71%; min-height:var(--tap-min); gap:1.3cqw; border-radius:60px; padding:1cqw 2.5cqw;
   font-size:4.9cqw; color:#cacbd0; background:#242528;
 }
 #last svg { width:1.08em }
@@ -119,7 +126,7 @@ main {
 #primary { color:#1c1005; background:linear-gradient(#ffb46a,#854116 60%,#d87321) }
 #primary::before { background:linear-gradient(155deg,#ffa94f,#ff881e 66%,#f47b11); box-shadow:inset 0 2px 2px #ffffff69,0 0 0 1.65cqw #110904 }
 #primary svg { fill:currentColor; stroke:none; width:26cqw }
-.keys button:disabled { color:#a4a5a9; cursor:default }
+.keys button:disabled { color:#b6b8be; cursor:default }
 .keys button:active:enabled::before { filter:brightness(.82); transform:scale(.974) }
 .keys button:active:enabled > * { transform:translateY(1px) }
 #rewind,#pause,.running #play,.paused #flag { display:none }
@@ -138,37 +145,63 @@ main {
 }
 
 dialog {
-  background:#191a1c; color:#eee; width:min(92vw,31rem); border:1px solid #3c3d41;
-  padding:0 1.25rem 1.25rem; border-radius:24px; max-height:82dvh;
+  background:var(--surface); color:#eee; width:min(92vw,31rem); border:1px solid var(--line);
+  padding:0 1.25rem 1.25rem; border-radius:var(--radius); max-height:82dvh;
   overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain;
+  box-shadow:0 20px 60px #000b;
+}
+dialog[open] { animation:dialog-in .16s ease-out }
+@keyframes dialog-in {
+  from { opacity:0 }
+  to { opacity:1 }
 }
 dialog::backdrop { background:#000b }
-form { justify-content:space-between; gap:12px; padding-block:.7rem; background:inherit; position:sticky; top:0 }
-form button { font-size:2rem }
+form { justify-content:space-between; gap:12px; padding-block:.85rem; background:inherit; position:sticky; top:0; z-index:2; border-bottom:1px solid #2b2c30 }
+form button { font-size:2rem; line-height:1; padding-bottom:2px }
+form button:focus-visible { outline-offset:1px }
 h2 { font-size:1.35rem; margin:0 }
 h3 { margin-bottom:.25rem }
 p { margin-top:.3rem; color:#d1d2d5 }
 dialog strong { color:#fff; font-weight:650 }
-.share-box { margin:.35rem 0 .8rem }
+.share-box { margin:.85rem 0 .9rem }
 #share {
-  width:100%; min-height:48px; font:600 1rem/1.35 system-ui,sans-serif; border-radius:1rem;
-  background:#26272b; border:1px solid #44464b; padding:10px 14px; text-align:center;
+  width:100%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:8px;
+  font:600 1rem/1.35 system-ui,sans-serif; border-radius:1rem;
+  background:#26272b; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  padding:10px 14px; text-align:center; transition:background-color .15s ease, border-color .15s ease;
 }
+#share svg { width:1.15em; height:1.15em; color:var(--accent); flex:none }
 #share:active { background:#343539 }
-#shareStatus:not(:empty) { display:block; margin-top:.45rem; font-size:.9rem; color:#ffba7e; user-select:text }
-a,summary { color:var(--orange); cursor:pointer }
+#shareStatus {
+  display:block; margin-top:.5rem; padding:.5rem .75rem; border-radius:.65rem;
+  background:#232428; border:1px solid var(--line); font-size:.9rem; color:#ffba7e;
+  user-select:all; word-break:break-all;
+}
+.toast {
+  position:fixed; left:50%; bottom:max(20px,env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,8px); padding:10px 18px; border-radius:999px;
+  background:#27292e; border:1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  color:#fff; font-size:.92rem; font-weight:550; letter-spacing:.01em;
+  box-shadow:0 10px 28px #000b; pointer-events:none; opacity:0; z-index:40;
+  white-space:nowrap; max-width:min(90vw,24rem); overflow:hidden; text-overflow:ellipsis;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity:1; transform:translate(-50%,0) }
+a,summary { color:var(--accent); cursor:pointer }
 #update,#offline,#confirmReset button {
   width:100%; min-height:52px; font:600 1rem/1.35 system-ui,sans-serif; border-radius:1rem;
   background:#303135; padding:12px; margin-top:.6rem; text-align:center; text-decoration:none;
+  transition:background-color .15s ease, filter .15s ease;
 }
 #offline small { font-size:.85rem; color:#c5c6ca }
 #confirmReset { padding-top:1.4rem; text-align:center }
-#confirmReset #reset { background:var(--orange); color:black }
+#confirmReset form { position:static; border-bottom:0; padding-top:.85rem; padding-bottom:0 }
+#confirmReset #reset { background:var(--accent); color:#110904 }
 #result { font:2.25rem Arial,sans-serif; margin:.75rem auto 0 }
 #update:disabled { opacity:.65 }
 #updateStatus:not(:empty) { display:block; margin-block:.5rem }
 footer { border-top:1px solid #47484a; margin-top:1rem; padding-top:1rem; font-size:.94rem }
-#info footer a { display:flex; align-items:center; width:fit-content; min-height:44px; padding-block:6px }
+#info footer a { display:flex; align-items:center; width:fit-content; min-height:var(--tap-min); padding-block:6px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; text-align:end }
 th { color:#bcbdc0; font-weight:500 }
@@ -176,7 +209,27 @@ th:first-child,td:first-child { text-align:start; color:var(--orange) }
 td { border-top:1px solid #37383c; padding:12px 0 }
 @media(max-width:420px) { #history { padding-inline:10px } td { font-size:4.4vw } }
 
-#notice { position:absolute; bottom:0; max-width:100%; text-align:center; color:#ffba7e; background:#000; font-size:.85rem }
+#notice {
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:max(8px,env(safe-area-inset-bottom,0px)); max-width:min(92vw,28rem);
+  padding:6px 14px; border-radius:999px; border:1px solid #593b1f;
+  text-align:center; color:#ffba7e; background:#14100b; font-size:.85rem; z-index:20;
+}
+#fatalNotice {
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:max(12px,env(safe-area-inset-bottom,0px)); width:min(92vw,28rem);
+  padding:12px 16px; border-radius:16px; border:1px solid #6a4421;
+  background:#1a1510; color:var(--ink); display:flex; flex-wrap:wrap;
+  align-items:center; justify-content:space-between; gap:10px;
+  font-size:.92rem; z-index:50; box-shadow:0 10px 30px #000b;
+}
+.fatal-actions { display:flex; gap:8px; margin-inline-start:auto }
+#fatalNotice button {
+  min-width:var(--tap-min); min-height:var(--tap-min); border-radius:10px;
+  padding:8px 14px; font-size:.9rem; font-weight:600; white-space:nowrap;
+  background:#303135; border:1px solid #4c4e54; color:var(--ink);
+}
+#fatalReload { background:var(--accent) !important; border-color:var(--accent) !important; color:#110904 !important }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
 #versions, #versions * { box-sizing:border-box }
@@ -196,6 +249,17 @@ td { border-top:1px solid #37383c; padding:12px 0 }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+@media (hover: hover) {
+  header button:hover,.language:hover,form button:hover { background:#232428 }
+  #last:hover { background:#313338 }
+  .keys button:hover:enabled::before { filter:brightness(1.1) }
+  #share:hover { background:#303238; border-color:color-mix(in srgb, var(--accent) 68%, var(--line)) }
+  #update:hover,#offline:hover,#confirmReset button:hover,#fatalNotice button:hover { filter:brightness(1.12) }
+  #pastVersions a:hover,#allVersions:hover { background:color-mix(in srgb, currentColor 20%, transparent) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+}
 </style>
 </head>
 <body>
@@ -247,6 +311,13 @@ td { border-top:1px solid #37383c; padding:12px 0 }
       </button>
     </section>
     <div id="notice" role="alert" data-text="temporary" hidden></div>
+    <div id="fatalNotice" role="alert" hidden>
+      <span id="fatalText" data-text="fatalTitle">Something went wrong.</span>
+      <div class="fatal-actions">
+        <button id="fatalReset" type="button" data-text="fatalReset">Reset settings</button>
+        <button id="fatalReload" type="button" data-text="fatalReload">Reload</button>
+      </div>
+    </div>
   </main>
   <dialog id="info" aria-labelledby="guide">
     <form method="dialog">
@@ -254,8 +325,11 @@ td { border-top:1px solid #37383c; padding:12px 0 }
       <button id="close" aria-label="Close" autofocus>×</button>
     </form>
     <div class="share-box">
-      <button id="share" type="button" data-text="share">Share this app</button>
-      <span id="shareStatus" role="status"></span>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.75"/><circle cx="6" cy="12" r="2.75"/><circle cx="18" cy="19" r="2.75"/><path d="M8.5 10.6 15.5 6.4M8.5 13.4l7 4.2"/></svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" hidden></span>
     </div>
     <p data-text="how"></p>
     <p data-text="limits"></p>
@@ -285,6 +359,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
+    <div id="shareToast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </dialog>
   <dialog id="history" aria-labelledby="lapsTitle">
     <form method="dialog">
@@ -305,7 +380,7 @@ SOFTWARE.</pre></details>
     </form>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1386,6 +1461,28 @@ for (const [code, labels] of Object.entries({
     "limits": "เมื่อกลับมาหลังล็อกหน้าจอหรือสลับแอป เวลาจะคำนวณตาม**นาฬิกาของอุปกรณ์** การเปลี่ยนเวลามีผลต่อการจับเวลา ระบบจะบันทึกไว้**ในอุปกรณ์**หากได้รับอนุญาต"
   }
 })) Object.assign(messages[code], labels);
+
+// R2 defensive recovery banner strings in all 18 supported languages.
+for (const [code, labels] of Object.entries({
+  "en": { "fatalTitle": "Something went wrong.", "fatalReset": "Reset settings", "fatalReload": "Reload" },
+  "zh-TW": { "fatalTitle": "發生未預期的錯誤。", "fatalReset": "重設設定", "fatalReload": "重新載入" },
+  "zh-CN": { "fatalTitle": "发生意外错误。", "fatalReset": "重置设置", "fatalReload": "重新加载" },
+  "ja": { "fatalTitle": "予期しないエラーが発生しました。", "fatalReset": "設定をリセット", "fatalReload": "再読み込み" },
+  "ko": { "fatalTitle": "예기치 않은 오류가 발생했습니다.", "fatalReset": "설정 초기화", "fatalReload": "새로고침" },
+  "es": { "fatalTitle": "Se ha producido un error inesperado.", "fatalReset": "Restablecer ajustes", "fatalReload": "Recargar" },
+  "pt": { "fatalTitle": "Ocorreu um erro inesperado.", "fatalReset": "Redefinir ajustes", "fatalReload": "Recarregar" },
+  "fr": { "fatalTitle": "Une erreur inattendue est survenue.", "fatalReset": "Réinitialiser", "fatalReload": "Recharger" },
+  "de": { "fatalTitle": "Ein unerwarteter Fehler ist aufgetreten.", "fatalReset": "Zurücksetzen", "fatalReload": "Neu laden" },
+  "it": { "fatalTitle": "Si è verificato un errore imprevisto.", "fatalReset": "Reimposta", "fatalReload": "Ricarica" },
+  "ru": { "fatalTitle": "Произошла непредвиденная ошибка.", "fatalReset": "Сбросить настройки", "fatalReload": "Перезагрузить" },
+  "tr": { "fatalTitle": "Beklenmeyen bir hata oluştu.", "fatalReset": "Ayarları sıfırla", "fatalReload": "Yeniden yükle" },
+  "ar": { "fatalTitle": "حدث خطأ غير متوقع.", "fatalReset": "إعادة تعيين الإعدادات", "fatalReload": "إعادة التحميل" },
+  "hi": { "fatalTitle": "कोई अनपेक्षित त्रुटि हुई।", "fatalReset": "सेटिंग रीसेट करें", "fatalReload": "फिर से लोड करें" },
+  "bn": { "fatalTitle": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।", "fatalReset": "সেটিংস রিসেট", "fatalReload": "রিলোড করুন" },
+  "id": { "fatalTitle": "Terjadi kesalahan tak terduga.", "fatalReset": "Atur ulang setelan", "fatalReload": "Muat ulang" },
+  "vi": { "fatalTitle": "Đã xảy ra lỗi không mong muốn.", "fatalReset": "Đặt lại cài đặt", "fatalReload": "Tải lại" },
+  "th": { "fatalTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "fatalReset": "รีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1425,8 +1522,10 @@ function updateInstallName(code) {
 <script>
 'use strict';
 
+const SCHEMA_VERSION = 1;
+
 function initialWatch() {
-  return {running:false, elapsed:0, started:0, laps:[]};
+  return {schemaVersion:SCHEMA_VERSION, running:false, elapsed:0, started:0, laps:[]};
 }
 
 // Record timestamps only at state transitions. Frames never advance the clock.
@@ -1456,8 +1555,13 @@ function restore(raw) {
   try {
     const w = JSON.parse(raw);
     const valid = n => Number.isSafeInteger(n) && n >= 0;
-    if (w && typeof w.running === 'boolean' && valid(w.elapsed) && valid(w.started) &&
-        Array.isArray(w.laps) && w.laps.every(valid)) return w;
+    if (!w || typeof w !== 'object' || Array.isArray(w)) return initialWatch();
+    const hasSchema = Object.prototype.hasOwnProperty.call(w, 'schemaVersion');
+    if (hasSchema && w.schemaVersion !== SCHEMA_VERSION) return initialWatch();
+    if (typeof w.running === 'boolean' && valid(w.elapsed) && valid(w.started) &&
+        Array.isArray(w.laps) && w.laps.every(valid)) {
+      return {schemaVersion:SCHEMA_VERSION, running:w.running, elapsed:w.elapsed, started:w.started, laps:w.laps};
+    }
   } catch {}
   return initialWatch();
 }
@@ -1482,7 +1586,7 @@ function setRichText(node, text) {
 }
 
 let watch = initialWatch();
-if (typeof module !== 'undefined') module.exports = {initialWatch, reading, toggle, record, format, restore};
+if (typeof module !== 'undefined') module.exports = {SCHEMA_VERSION, initialWatch, reading, toggle, record, format, restore};
 if (typeof document !== 'undefined') init();
 
 function init() {
@@ -1493,11 +1597,31 @@ function init() {
   const key = 'webStopwatch.session';
   let temporary = false;
   try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
-  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  const params = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;
+  let choice = matchLanguage(params?.get('lang'));
   try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+  const shareStatus = el('shareStatus');
+  const shareToast = el('shareToast');
+  let toastTimer;
+  function clearShareFeedback() {
+    clearTimeout(toastTimer);
+    shareStatus.textContent = '';
+    shareStatus.hidden = true;
+    shareToast.classList.remove('show');
+    shareToast.textContent = '';
+  }
+  function showToast(text) {
+    clearTimeout(toastTimer);
+    shareToast.textContent = text;
+    shareToast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      shareToast.classList.remove('show');
+    }, 1800);
+  }
 
   function translate() {
     const code = choice || detectLanguage(navigator.languages, navigator.language);
@@ -1511,7 +1635,7 @@ function init() {
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
     for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
-    el('shareStatus').textContent = '';
+    clearShareFeedback();
     controls();
   }
   language.onchange = () => {
@@ -1530,10 +1654,9 @@ function init() {
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
   el('help').onclick = () => openDialog(dialog);
   const shareUrl = 'https://peterkuo.github.io/stopwatch/';
-  const shareStatus = el('shareStatus');
   el('share').onclick = async () => {
     const t = words();
-    shareStatus.textContent = '';
+    clearShareFeedback();
     if (navigator.share) {
       try {
         await navigator.share({ title: document.title, url: shareUrl });
@@ -1544,9 +1667,10 @@ function init() {
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      shareStatus.textContent = t.shareCopied;
+      showToast(t.shareCopied);
     } catch {
       shareStatus.textContent = t.shareFallback + ' ' + shareUrl;
+      shareStatus.hidden = false;
     }
   };
 
@@ -1583,10 +1707,11 @@ function init() {
   }
 
   function openDialog(panel) {
-    if (panel === dialog) shareStatus.textContent = '';
+    if (panel === dialog) clearShareFeedback();
     panel.showModal();
     panel.scrollTop = 0;
   }
+  dialog.addEventListener('close', clearShareFeedback);
 
   function save() {
     try {
@@ -1703,9 +1828,68 @@ function init() {
   };
 
   // Native buttons handle Enter and Space. Holding Enter must not repeat actions.
+  // '?' opens Help; native <dialog> handles Escape to dismiss.
   document.addEventListener('keydown', event => {
     if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
+    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+    if (event.key === '?' && !dialog.open && !el('history').open && !el('confirmReset').open) {
+      event.preventDefault();
+      openDialog(dialog);
+    }
   });
+  // Allow tapping outside non-destructive dialogs to close them (never Confirm Reset).
+  for (const panel of [dialog, el('history')]) {
+    let pressedOutside = false;
+    panel.addEventListener('pointerdown', event => { pressedOutside = event.target === panel; });
+    panel.addEventListener('click', event => {
+      if (pressedOutside && event.target === panel) panel.close();
+      pressedOutside = false;
+    });
+  }
+  function installRecovery() {
+    const panel = el('fatalNotice');
+    const resetBtn = el('fatalReset');
+    const reloadBtn = el('fatalReload');
+    if (!panel || !resetBtn || !reloadBtn) return;
+    const show = () => {
+      try {
+        const t = (typeof messages !== 'undefined' && messages[document.documentElement.lang]) || {};
+        el('fatalText').textContent = t.fatalTitle || 'Something went wrong.';
+        resetBtn.textContent = t.fatalReset || 'Reset settings';
+        reloadBtn.textContent = t.fatalReload || 'Reload';
+      } catch {}
+      panel.hidden = false;
+    };
+    const shouldIgnore = message => {
+      const text = String(message || '');
+      return !text || text === 'Script error.' || /ResizeObserver loop/i.test(text);
+    };
+    window.addEventListener('error', event => {
+      if (event && event.filename && location.origin && location.origin !== 'null' && !event.filename.startsWith(location.origin)) return;
+      if (shouldIgnore(event && event.message) && !(event && event.error)) return;
+      show();
+    });
+    window.addEventListener('unhandledrejection', event => {
+      const reason = event && event.reason;
+      if (reason && reason.name === 'AbortError') return;
+      show();
+    });
+    resetBtn.onclick = () => {
+      try { localStorage.removeItem(key); } catch {}
+      try { localStorage.removeItem(storageKey); } catch {}
+      watch = initialWatch();
+      choice = null;
+      temporary = false;
+      panel.hidden = true;
+      try { translate(); } catch {}
+      try { refresh(); } catch {}
+    };
+    reloadBtn.onclick = () => {
+      try { window.location.assign(window.location.href); } catch {}
+    };
+  }
   function sync() {
     if (!temporary) {
       try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
@@ -1720,6 +1904,7 @@ function init() {
   const layout = () => { fitKeys(); fitReading(); };
   window.addEventListener('resize',layout);
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(dial);
+  installRecovery();
   drawScale();
   translate();
   fitReading();

@@ -10,6 +10,11 @@
   <meta name="apple-mobile-web-app-title" content="Lap stopwatch">
   <meta name="application-name" content="Lap stopwatch">
   <!-- web:head -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lap stopwatch — webStopwatch">
+  <meta property="og:description" content="A large, high-contrast offline stopwatch with lap times for phones, tablets and desktops.">
+  <meta property="og:url" content="https://peterkuo.github.io/stopwatch/">
+  <meta property="og:image" content="https://peterkuo.github.io/stopwatch/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/stopwatch/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/stopwatch/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/stopwatch/?lang=en">
@@ -92,6 +97,13 @@
       </button>
     </section>
     <div id="notice" role="alert" data-text="temporary" hidden></div>
+    <div id="fatalNotice" role="alert" hidden>
+      <span id="fatalText" data-text="fatalTitle">Something went wrong.</span>
+      <div class="fatal-actions">
+        <button id="fatalReset" type="button" data-text="fatalReset">Reset settings</button>
+        <button id="fatalReload" type="button" data-text="fatalReload">Reload</button>
+      </div>
+    </div>
   </main>
   <dialog id="info" aria-labelledby="guide">
     <form method="dialog">
@@ -99,8 +111,11 @@
       <button id="close" aria-label="Close" autofocus>×</button>
     </form>
     <div class="share-box">
-      <button id="share" type="button" data-text="share">Share this app</button>
-      <span id="shareStatus" role="status"></span>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.75"/><circle cx="6" cy="12" r="2.75"/><circle cx="18" cy="19" r="2.75"/><path d="M8.5 10.6 15.5 6.4M8.5 13.4l7 4.2"/></svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" hidden></span>
     </div>
     <p data-text="how"></p>
     <p data-text="limits"></p>
@@ -130,6 +145,7 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
+    <div id="shareToast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </dialog>
   <dialog id="history" aria-labelledby="lapsTitle">
     <form method="dialog">

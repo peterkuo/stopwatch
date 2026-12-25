@@ -1076,3 +1076,25 @@ for (const [code, labels] of Object.entries({
     "limits": "เมื่อกลับมาหลังล็อกหน้าจอหรือสลับแอป เวลาจะคำนวณตาม**นาฬิกาของอุปกรณ์** การเปลี่ยนเวลามีผลต่อการจับเวลา ระบบจะบันทึกไว้**ในอุปกรณ์**หากได้รับอนุญาต"
   }
 })) Object.assign(messages[code], labels);
+
+// R2 defensive recovery banner strings in all 18 supported languages.
+for (const [code, labels] of Object.entries({
+  "en": { "fatalTitle": "Something went wrong.", "fatalReset": "Reset settings", "fatalReload": "Reload" },
+  "zh-TW": { "fatalTitle": "發生未預期的錯誤。", "fatalReset": "重設設定", "fatalReload": "重新載入" },
+  "zh-CN": { "fatalTitle": "发生意外错误。", "fatalReset": "重置设置", "fatalReload": "重新加载" },
+  "ja": { "fatalTitle": "予期しないエラーが発生しました。", "fatalReset": "設定をリセット", "fatalReload": "再読み込み" },
+  "ko": { "fatalTitle": "예기치 않은 오류가 발생했습니다.", "fatalReset": "설정 초기화", "fatalReload": "새로고침" },
+  "es": { "fatalTitle": "Se ha producido un error inesperado.", "fatalReset": "Restablecer ajustes", "fatalReload": "Recargar" },
+  "pt": { "fatalTitle": "Ocorreu um erro inesperado.", "fatalReset": "Redefinir ajustes", "fatalReload": "Recarregar" },
+  "fr": { "fatalTitle": "Une erreur inattendue est survenue.", "fatalReset": "Réinitialiser", "fatalReload": "Recharger" },
+  "de": { "fatalTitle": "Ein unerwarteter Fehler ist aufgetreten.", "fatalReset": "Zurücksetzen", "fatalReload": "Neu laden" },
+  "it": { "fatalTitle": "Si è verificato un errore imprevisto.", "fatalReset": "Reimposta", "fatalReload": "Ricarica" },
+  "ru": { "fatalTitle": "Произошла непредвиденная ошибка.", "fatalReset": "Сбросить настройки", "fatalReload": "Перезагрузить" },
+  "tr": { "fatalTitle": "Beklenmeyen bir hata oluştu.", "fatalReset": "Ayarları sıfırla", "fatalReload": "Yeniden yükle" },
+  "ar": { "fatalTitle": "حدث خطأ غير متوقع.", "fatalReset": "إعادة تعيين الإعدادات", "fatalReload": "إعادة التحميل" },
+  "hi": { "fatalTitle": "कोई अनपेक्षित त्रुटि हुई।", "fatalReset": "सेटिंग रीसेट करें", "fatalReload": "फिर से लोड करें" },
+  "bn": { "fatalTitle": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।", "fatalReset": "সেটিংস রিসেট", "fatalReload": "রিলোড করুন" },
+  "id": { "fatalTitle": "Terjadi kesalahan tak terduga.", "fatalReset": "Atur ulang setelan", "fatalReload": "Muat ulang" },
+  "vi": { "fatalTitle": "Đã xảy ra lỗi không mong muốn.", "fatalReset": "Đặt lại cài đặt", "fatalReload": "Tải lại" },
+  "th": { "fatalTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "fatalReset": "รีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);

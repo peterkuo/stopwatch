@@ -200,9 +200,13 @@ test('laps keep cumulative timestamps, ignore pauses and never reset the watch',
   assert.deepEqual(restore(JSON.stringify(w)), w);
 });
 
-test('corrupt or unavailable storage starts clean', () => {
-  for (const raw of [null, '', '{', '[]', '{"running":true}', '{"elapsed":0,"started":0,"running":false,"laps":[-1]}'])
+test('corrupt or unavailable storage starts clean and legacy schema migrates safely', () => {
+  for (const raw of [null, '', '{', '[]', '{"running":true}', '{"elapsed":0,"started":0,"running":false,"laps":[-1]}',
+    '{"schemaVersion":2,"elapsed":10,"started":0,"running":false,"laps":[]}',
+    '{"schemaVersion":"bad","elapsed":10,"started":0,"running":false,"laps":[]}'])
     assert.deepEqual(restore(raw), initialWatch());
+  const legacy = restore('{"elapsed":1234,"started":0,"running":false,"laps":[500]}');
+  assert.deepEqual(legacy, {schemaVersion:1, elapsed:1234, started:0, running:false, laps:[500]});
 });
 
 test('the public homepage and every language have matching alternates and sitemap URLs', () => {
@@ -349,5 +353,28 @@ test('R053 share button at top of Help and R034 bold key points in all 18 langua
       const count = (t[key].match(/\*\*/g) || []).length;
       assert.ok(count >= 2 && count % 2 === 0, lang + ' ' + key + ' bold markers');
     }
+  }
+});
+
+test('R2 tokens, reduced motion, Open Graph, toast, recovery UI and 18-language recovery strings', () => {
+  const index = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  for (const prop of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.match(index, new RegExp(`<meta property="${prop}" content="[^"]+">`), prop);
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'missing token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.toast\.show/);
+  for (const file of [index, offline]) {
+    for (const id of ['id="shareToast"', 'id="fatalNotice"', 'id="fatalReset"', 'id="fatalReload"']) {
+      assert.ok(file.includes(id), 'missing ' + id);
+    }
+    assert.doesNotMatch(file, /localStorage\.clear\(/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['fatalTitle', 'fatalReset', 'fatalReload']) assert.ok(t[key]?.trim(), lang + ' ' + key);
   }
 });
