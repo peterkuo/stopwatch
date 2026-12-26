@@ -63,8 +63,36 @@ function setRichText(node, text) {
   }
 }
 
+function lapSplits(laps) {
+  return laps.map((total, i) => Math.max(0, total - (laps[i - 1] || 0)));
+}
+
+function lapExtremes(laps) {
+  if (!Array.isArray(laps) || laps.length < 2) return { best: -1, worst: -1 };
+  const splits = lapSplits(laps);
+  let min = Infinity, max = -Infinity;
+  for (const ms of splits) {
+    if (ms < min) min = ms;
+    if (ms > max) max = ms;
+  }
+  if (min === max) return { best: -1, worst: -1 };
+  return { best: min, worst: max };
+}
+
+function formatLapsText(laps, t) {
+  const splits = lapSplits(laps);
+  const { best, worst } = lapExtremes(laps);
+  const lapLabel = (t && t.lap) || 'Lap';
+  const fastest = (t && t.fastestLap) || 'Fastest';
+  const slowest = (t && t.slowestLap) || 'Slowest';
+  return laps.map((total, i) => {
+    const tag = splits[i] === best ? ` (${fastest})` : splits[i] === worst ? ` (${slowest})` : '';
+    return `${lapLabel} ${i + 1}\t${format(splits[i])}\t${format(total)}${tag}`;
+  }).join('\n');
+}
+
 let watch = initialWatch();
-if (typeof module !== 'undefined') module.exports = {SCHEMA_VERSION, initialWatch, reading, toggle, record, format, restore};
+if (typeof module !== 'undefined') module.exports = {SCHEMA_VERSION, initialWatch, reading, toggle, record, format, restore, lapSplits, lapExtremes, formatLapsText};
 if (typeof document !== 'undefined') init();
 
 function init() {
@@ -84,13 +112,23 @@ function init() {
 
   const shareStatus = el('shareStatus');
   const shareToast = el('shareToast');
+  const lapsToast = el('lapsToast');
+  const historyDialog = el('history');
+  const confirmResetDialog = el('confirmReset');
   let toastTimer;
+  let lapsToastTimer;
   function clearShareFeedback() {
     clearTimeout(toastTimer);
     shareStatus.textContent = '';
     shareStatus.hidden = true;
     shareToast.classList.remove('show');
     shareToast.textContent = '';
+  }
+  function clearLapsFeedback() {
+    clearTimeout(lapsToastTimer);
+    if (!lapsToast) return;
+    lapsToast.classList.remove('show');
+    lapsToast.textContent = '';
   }
   function showToast(text) {
     clearTimeout(toastTimer);
@@ -99,6 +137,47 @@ function init() {
     toastTimer = setTimeout(() => {
       shareToast.classList.remove('show');
     }, 1800);
+  }
+  function showLapsToast(text) {
+    if (!lapsToast) return;
+    clearTimeout(lapsToastTimer);
+    lapsToast.textContent = text;
+    lapsToast.classList.add('show');
+    lapsToastTimer = setTimeout(() => {
+      lapsToast.classList.remove('show');
+    }, 1800);
+  }
+
+  let wakeLock = null;
+  let wakeLockPending = false;
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    const current = wakeLock;
+    wakeLock = null;
+    try { current.release().catch(() => {}); } catch {}
+  }
+  function syncWakeLock() {
+    if (!watch.running || document.hidden) {
+      releaseWakeLock();
+      return;
+    }
+    if (wakeLock || wakeLockPending || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    wakeLockPending = true;
+    navigator.wakeLock.request('screen').then(sentinel => {
+      wakeLockPending = false;
+      if (!watch.running || document.hidden) {
+        try { sentinel.release().catch(() => {}); } catch {}
+        return;
+      }
+      wakeLock = sentinel;
+      if (typeof sentinel.addEventListener === 'function') {
+        sentinel.addEventListener('release', () => {
+          if (wakeLock === sentinel) wakeLock = null;
+        });
+      }
+    }).catch(() => {
+      wakeLockPending = false;
+    });
   }
 
   function translate() {
@@ -186,10 +265,12 @@ function init() {
 
   function openDialog(panel) {
     if (panel === dialog) clearShareFeedback();
+    if (panel === historyDialog) clearLapsFeedback();
     panel.showModal();
     panel.scrollTop = 0;
   }
   dialog.addEventListener('close', clearShareFeedback);
+  historyDialog.addEventListener('close', clearLapsFeedback);
 
   function save() {
     try {
@@ -267,6 +348,7 @@ function init() {
     cancelAnimationFrame(frame);
     controls();
     paint();
+    syncWakeLock();
   }
 
   function changed() {
@@ -284,7 +366,18 @@ function init() {
       changed();
     } else {
       el('result').textContent = format(watch.elapsed);
-      openDialog(el('confirmReset'));
+      const resetLaps = el('resetLaps');
+      if (resetLaps) {
+        if (watch.laps.length > 0) {
+          const t = words();
+          resetLaps.textContent = (t.resetLapsCount || 'Clears {n} laps').replace('{n}', String(watch.laps.length));
+          resetLaps.hidden = false;
+        } else {
+          resetLaps.textContent = '';
+          resetLaps.hidden = true;
+        }
+      }
+      openDialog(confirmResetDialog);
     }
   };
   el('reset').onclick = () => {
@@ -294,31 +387,77 @@ function init() {
   last.onclick = () => {
     const rows = el('rows');
     rows.replaceChildren();
+    const t = words();
+    const splits = lapSplits(watch.laps);
+    const { best, worst } = lapExtremes(watch.laps);
     for (let i=watch.laps.length-1; i>=0; i--) {
       const row = rows.insertRow();
-      for (const text of [i+1,split(i),format(watch.laps[i])]) {
+      const isBest = splits[i] === best;
+      const isWorst = splits[i] === worst;
+      if (isBest) row.className = 'best';
+      else if (isWorst) row.className = 'worst';
+      const numCell = row.insertCell();
+      numCell.dir = 'ltr';
+      numCell.append(document.createTextNode(String(i + 1)));
+      if (isBest || isWorst) {
+        const badge = document.createElement('span');
+        badge.className = 'lap-badge';
+        badge.textContent = isBest ? t.fastestLap : t.slowestLap;
+        numCell.append(badge);
+      }
+      for (const text of [format(splits[i]), format(watch.laps[i])]) {
         const cell = row.insertCell();
         cell.dir = 'ltr';
         cell.textContent = text;
       }
     }
-    openDialog(el('history'));
+    openDialog(historyDialog);
   };
+  const copyLapsBtn = el('copyLaps');
+  if (copyLapsBtn) {
+    copyLapsBtn.onclick = async () => {
+      if (!watch.laps.length) return;
+      const t = words();
+      const payload = formatLapsText(watch.laps, t);
+      try {
+        await navigator.clipboard.writeText(payload);
+        showLapsToast(t.lapsCopied);
+      } catch {
+        showLapsToast(t.lapsCopyFailed);
+      }
+    };
+  }
 
-  // Native buttons handle Enter and Space. Holding Enter must not repeat actions.
-  // '?' opens Help; native <dialog> handles Escape to dismiss.
+  // Native buttons handle Enter and Space. Holding Enter/Space must not repeat actions.
+  // '?' opens Help; Space starts/pauses/resumes; L records a lap while running; native <dialog> handles Escape.
   document.addEventListener('keydown', event => {
-    if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ' || event.code === 'Space') && event.target instanceof HTMLButtonElement) {
+      event.preventDefault();
+    }
     if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target;
     if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-    if (event.key === '?' && !dialog.open && !el('history').open && !el('confirmReset').open) {
+    if (dialog.open || historyDialog.open || confirmResetDialog.open) return;
+    if (event.key === '?') {
       event.preventDefault();
       openDialog(dialog);
+      return;
+    }
+    if (event.code === 'Space' || event.key === ' ') {
+      if (target instanceof HTMLElement && target.closest('button, a, summary')) return;
+      event.preventDefault();
+      primary.click();
+      return;
+    }
+    if (event.key === 'l' || event.key === 'L') {
+      if (watch.running) {
+        event.preventDefault();
+        secondary.click();
+      }
     }
   });
   // Allow tapping outside non-destructive dialogs to close them (never Confirm Reset).
-  for (const panel of [dialog, el('history')]) {
+  for (const panel of [dialog, historyDialog]) {
     let pressedOutside = false;
     panel.addEventListener('pointerdown', event => { pressedOutside = event.target === panel; });
     panel.addEventListener('click', event => {
@@ -387,4 +526,5 @@ function init() {
   translate();
   fitReading();
   paint();
+  syncWakeLock();
 }

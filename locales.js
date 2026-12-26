@@ -1098,3 +1098,25 @@ for (const [code, labels] of Object.entries({
   "vi": { "fatalTitle": "Đã xảy ra lỗi không mong muốn.", "fatalReset": "Đặt lại cài đặt", "fatalReload": "Tải lại" },
   "th": { "fatalTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "fatalReset": "รีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่" }
 })) Object.assign(messages[code], labels);
+
+// v014 lap copy, fastest/slowest highlight, reset lap count & install guide summary in 18 languages.
+for (const [code, labels] of Object.entries({
+  "en": { "copyLaps": "Copy laps", "lapsCopied": "Laps copied.", "lapsCopyFailed": "Copy failed.", "fastestLap": "Fastest", "slowestLap": "Slowest", "resetLapsCount": "Clears {n} laps", "installGuide": "Add to Home Screen" },
+  "zh-TW": { "copyLaps": "複製分圈紀錄", "lapsCopied": "已複製分圈紀錄。", "lapsCopyFailed": "無法複製。", "fastestLap": "最快", "slowestLap": "最慢", "resetLapsCount": "將清除 {n} 筆分圈紀錄", "installGuide": "加入主畫面安裝步驟" },
+  "zh-CN": { "copyLaps": "复制计圈记录", "lapsCopied": "已复制计圈记录。", "lapsCopyFailed": "无法复制。", "fastestLap": "最快", "slowestLap": "最慢", "resetLapsCount": "将清除 {n} 条计圈记录", "installGuide": "添加到主屏幕步骤" },
+  "ja": { "copyLaps": "ラップをコピー", "lapsCopied": "ラップをコピーしました。", "lapsCopyFailed": "コピーできませんでした。", "fastestLap": "最速", "slowestLap": "最遅", "resetLapsCount": "{n} 件のラップを消去します", "installGuide": "ホーム画面への追加方法" },
+  "ko": { "copyLaps": "랩 기록 복사", "lapsCopied": "랩 기록을 복사했습니다.", "lapsCopyFailed": "복사하지 못했습니다.", "fastestLap": "최고", "slowestLap": "최저", "resetLapsCount": "랩 기록 {n}개가 삭제됩니다", "installGuide": "홈 화면에 추가하는 방법" },
+  "es": { "copyLaps": "Copiar vueltas", "lapsCopied": "Vueltas copiadas.", "lapsCopyFailed": "No se pudo copiar.", "fastestLap": "Más rápida", "slowestLap": "Más lenta", "resetLapsCount": "Borrará {n} vueltas", "installGuide": "Añadir a la pantalla de inicio" },
+  "pt": { "copyLaps": "Copiar voltas", "lapsCopied": "Voltas copiadas.", "lapsCopyFailed": "Não foi possível copiar.", "fastestLap": "Mais rápida", "slowestLap": "Mais lenta", "resetLapsCount": "Apagará {n} voltas", "installGuide": "Adicionar à tela inicial" },
+  "fr": { "copyLaps": "Copier les tours", "lapsCopied": "Tours copiés.", "lapsCopyFailed": "Impossible de copier.", "fastestLap": "Rapide", "slowestLap": "Lent", "resetLapsCount": "Efface {n} tours", "installGuide": "Ajouter à l’écran d’accueil" },
+  "de": { "copyLaps": "Runden kopieren", "lapsCopied": "Runden kopiert.", "lapsCopyFailed": "Kopieren fehlgeschlagen.", "fastestLap": "Schnellste", "slowestLap": "Langsamste", "resetLapsCount": "Löscht {n} Runden", "installGuide": "Zum Startbildschirm hinzufügen" },
+  "it": { "copyLaps": "Copia giri", "lapsCopied": "Giri copiati.", "lapsCopyFailed": "Copia non riuscita.", "fastestLap": "Più veloce", "slowestLap": "Più lento", "resetLapsCount": "Cancella {n} giri", "installGuide": "Aggiungi alla schermata Home" },
+  "ru": { "copyLaps": "Копировать круги", "lapsCopied": "Круги скопированы.", "lapsCopyFailed": "Не удалось скопировать.", "fastestLap": "Быстрый", "slowestLap": "Медленный", "resetLapsCount": "Будет удалено кругов: {n}", "installGuide": "Добавить на экран «Домой»" },
+  "tr": { "copyLaps": "Turları kopyala", "lapsCopied": "Turlar kopyalandı.", "lapsCopyFailed": "Kopyalanamadı.", "fastestLap": "En hızlı", "slowestLap": "En yavaş", "resetLapsCount": "{n} tur silinecek", "installGuide": "Ana Ekrana Ekleme" },
+  "ar": { "copyLaps": "نسخ اللفات", "lapsCopied": "تم نسخ اللفات.", "lapsCopyFailed": "تعذر النسخ.", "fastestLap": "الأسرع", "slowestLap": "الأبطأ", "resetLapsCount": "سيتم مسح {n} لفات", "installGuide": "الإضافة إلى الشاشة الرئيسية" },
+  "hi": { "copyLaps": "लैप कॉपी करें", "lapsCopied": "लैप कॉपी हो गए।", "lapsCopyFailed": "कॉपी नहीं हो सका।", "fastestLap": "सबसे तेज़", "slowestLap": "सबसे धीमा", "resetLapsCount": "{n} लैप हट जाएंगे", "installGuide": "होम स्क्रीन पर जोड़ें" },
+  "bn": { "copyLaps": "ল্যাপ কপি করুন", "lapsCopied": "ল্যাপ কপি হয়েছে।", "lapsCopyFailed": "কপি করা যায়নি।", "fastestLap": "দ্রুততম", "slowestLap": "ধীরতম", "resetLapsCount": "{n}টি ল্যাপ মুছে যাবে", "installGuide": "হোম স্ক্রিনে যোগ করুন" },
+  "id": { "copyLaps": "Salin putaran", "lapsCopied": "Putaran disalin.", "lapsCopyFailed": "Gagal menyalin.", "fastestLap": "Tercepat", "slowestLap": "Terlambat", "resetLapsCount": "Menghapus {n} putaran", "installGuide": "Tambahkan ke Layar Utama" },
+  "vi": { "copyLaps": "Sao chép vòng", "lapsCopied": "Đã sao chép các vòng.", "lapsCopyFailed": "Không thể sao chép.", "fastestLap": "Nhanh nhất", "slowestLap": "Chậm nhất", "resetLapsCount": "Sẽ xóa {n} vòng", "installGuide": "Thêm vào màn hình chính" },
+  "th": { "copyLaps": "คัดลอกรอบ", "lapsCopied": "คัดลอกรอบแล้ว", "lapsCopyFailed": "คัดลอกไม่สำเร็จ", "fastestLap": "เร็วที่สุด", "slowestLap": "ช้าที่สุด", "resetLapsCount": "จะลบ {n} รอบ", "installGuide": "เพิ่มลงหน้าจอโฮม" }
+})) Object.assign(messages[code], labels);

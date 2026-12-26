@@ -135,10 +135,13 @@
       <ul id="pastVersions"></ul>
       <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <details id="installGuide">
+      <summary data-text="installGuide">Add to Home Screen</summary>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </details>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>
@@ -152,14 +155,22 @@
       <h2 id="lapsTitle" data-text="laps">Laps</h2>
       <button id="closeLaps" aria-label="Close" autofocus>×</button>
     </form>
+    <div class="laps-toolbar">
+      <button id="copyLaps" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span data-text="copyLaps">Copy laps</span>
+      </button>
+    </div>
     <table>
       <thead><tr><th data-text="lap">Lap</th><th data-text="split">Split</th><th data-text="total">Total</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
+    <div id="lapsToast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </dialog>
   <dialog id="confirmReset" aria-labelledby="confirm">
     <h2 id="confirm" data-text="confirm">Reset time and laps?</h2>
     <p id="result" dir="ltr"></p>
+    <p id="resetLaps" hidden></p>
     <form method="dialog">
       <button data-text="cancel" autofocus>Cancel</button>
       <button id="reset" data-text="reset">Reset</button>

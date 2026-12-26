@@ -184,17 +184,35 @@ a,summary { color:var(--accent); cursor:pointer }
 #confirmReset { padding-top:1.4rem; text-align:center }
 #confirmReset form { position:static; border-bottom:0; padding-top:.85rem; padding-bottom:0 }
 #confirmReset #reset { background:var(--accent); color:#110904 }
-#result { font:2.25rem Arial,sans-serif; margin:.75rem auto 0 }
+#result { font:2.25rem Arial,sans-serif; font-variant-numeric:tabular-nums; margin:.75rem auto 0 }
+#resetLaps { margin:.35rem auto 0; font-size:.95rem; color:#ffba7e }
 #update:disabled { opacity:.65 }
 #updateStatus:not(:empty) { display:block; margin-block:.5rem }
 footer { border-top:1px solid #47484a; margin-top:1rem; padding-top:1rem; font-size:.94rem }
 #info footer a { display:flex; align-items:center; width:fit-content; min-height:var(--tap-min); padding-block:6px }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.laps-toolbar { display:flex; justify-content:flex-end; margin:.75rem 0 .4rem }
+#copyLaps {
+  min-height:var(--tap-min); min-width:var(--tap-min); display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font:600 .92rem/1.3 system-ui,sans-serif; border-radius:999px; padding:8px 14px;
+  background:#26272b; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--ink);
+  transition:background-color .15s ease, border-color .15s ease;
+}
+#copyLaps svg { width:1.05em; height:1.05em; color:var(--accent); flex:none }
+#copyLaps:active { background:#343539 }
 table { width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse; text-align:end }
 th { color:#bcbdc0; font-weight:500 }
 th:first-child,td:first-child { text-align:start; color:var(--orange) }
 td { border-top:1px solid #37383c; padding:12px 0 }
-@media(max-width:420px) { #history { padding-inline:10px } td { font-size:4.4vw } }
+tr.best td:nth-child(2) { color:#5ee88b; font-weight:600 }
+tr.worst td:nth-child(2) { color:#ff8585 }
+.lap-badge {
+  display:inline-block; margin-inline-start:.35em; padding:1px 6px; border-radius:999px;
+  font-size:.72rem; font-weight:600; vertical-align:middle; line-height:1.35;
+}
+tr.best .lap-badge { background:#133522; color:#5ee88b; border:1px solid #245c3c }
+tr.worst .lap-badge { background:#3b1a1a; color:#ff8585; border:1px solid #6b2d2d }
+@media(max-width:420px) { #history { padding-inline:10px } td { font-size:4.4vw } .lap-badge { font-size:.66rem; padding:1px 5px } }
 
 #notice {
   position:fixed; left:50%; transform:translateX(-50%);
@@ -236,11 +254,16 @@ td { border-top:1px solid #37383c; padding:12px 0 }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+#installGuide { margin-block:.75rem 1rem; border-bottom:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#installGuide summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#installGuide[open] { padding-bottom:6px }
+#installGuide h3 { margin-top:.65rem }
+#installGuide :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 @media (hover: hover) {
   header button:hover,.language:hover,form button:hover { background:#232428 }
   #last:hover { background:#313338 }
   .keys button:hover:enabled::before { filter:brightness(1.1) }
-  #share:hover { background:#303238; border-color:color-mix(in srgb, var(--accent) 68%, var(--line)) }
+  #share:hover,#copyLaps:hover { background:#303238; border-color:color-mix(in srgb, var(--accent) 68%, var(--line)) }
   #update:hover,#offline:hover,#confirmReset button:hover,#fatalNotice button:hover { filter:brightness(1.12) }
   #pastVersions a:hover,#allVersions:hover { background:color-mix(in srgb, currentColor 20%, transparent) }
 }

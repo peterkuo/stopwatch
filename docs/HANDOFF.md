@@ -1,5 +1,19 @@
 # stopwatch 接手紀錄
 
+## v014（依 REVIEW.md 完成 Top 3 修繕：Wake Lock、Space/L 鍵、分圈複製與高亮）
+
+- **日期／狀態**：2026-12-26，依 `docs/REVIEW.md` 完成 Top 3 與關鍵細節修繕、離線單檔重建（`offline.html`）、全套自動化驗收與 `main` 提交發布。
+- **本次變更**：
+  - **自動螢幕恆亮（Screen Wake Lock）**：`app.js` 新增 `syncWakeLock()`／`releaseWakeLock()`，計時進行中（`watch.running && !document.hidden`）自動請求 `navigator.wakeLock.request('screen')`，暫停、歸零或頁面隱藏時自動釋放，切回前景自動續借，不支援或受限環境靜默降級且不增加主頁開關。
+  - **桌面全域鍵盤流**：無彈窗開啟且焦點不在表單控制項時，按 `Space` 起／停／續（避開按鈕／連結原生焦點與長按連發），計時中按 `L` 記圈（暫停狀態不觸發，維持防誤觸原則）。
+  - **分圈彈窗升級（`#history`）**：計算各圈單圈時間，當圈數 ≥ 2 且有快慢差異時標記最快圈（`.best` 綠字＋標籤）與最慢圈（`.worst` 紅字＋標籤）；新增 `#copyLaps` 一鍵複製純文字分圈成績單（≥44px 熱區），並於 `<dialog id="history">` 內以 Top Layer `#lapsToast`（R098）提示複製結果。
+  - **確認歸零與說明彈窗細節**：`#confirmReset` 內 `#result` 補齊 `font-variant-numeric: tabular-nums` 並於有分圈時顯示 `#resetLaps` 清除圈數提醒；`#info` 內 iPhone/iPad 與 Android 安裝步驟收折進 `<details id="installGuide">`；依 `docs/KNOWLEDGE.md` 憲法保留 `.brand` 為 `webStopwatch` 以免 320px 窄螢幕衝突；全部新增文案補齊 18 語系（`locales.js`）。
+- **如何測試與本次結果**：
+  - `node tools/offline.mjs` 重建 `offline.html` 與 18 份 manifest 成功；全部 `.js` 語法檢查通過。
+  - `node --test tools/verify.mjs`：**25/25 通過**（新增 `v014` 測試涵蓋 `lapSplits`／`lapExtremes`／`formatLapsText`、Wake Lock、`Space`/`L` 快捷鍵、18 語系新鍵值與 DOM 檢查）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs stopwatch`：**PASS（0 error, 0 warn）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs stopwatch`：**PASS（5/5 gates）**。
+
 ## v013（R2 規範升級、UI/UX 微互動打磨、CI 與封存 v012）
 
 - **日期／狀態**：2026-12-25，依 `webapp-kit` `d6540e5`（R2 規範）完成升級、UI 打磨、封存 `v012`（`history/v012.html`）、GitHub Actions CI 與 `main` 發布（正式網址 `https://peterkuo.github.io/stopwatch/`）。

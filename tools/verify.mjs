@@ -169,7 +169,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
   }
 });
 
-const {initialWatch, reading, toggle, record, format, restore} = createRequire(import.meta.url)('../app.js');
+const {initialWatch, reading, toggle, record, format, restore, lapSplits, lapExtremes, formatLapsText} = createRequire(import.meta.url)('../app.js');
 
 test('stopwatch uses elapsed time across sleep, pause, reload and resume', () => {
   const w = initialWatch();
@@ -376,5 +376,40 @@ test('R2 tokens, reduced motion, Open Graph, toast, recovery UI and 18-language 
   }
   for (const [lang, t] of Object.entries(messages)) {
     for (const key of ['fatalTitle', 'fatalReset', 'fatalReload']) assert.ok(t[key]?.trim(), lang + ' ' + key);
+  }
+});
+
+test('v014 lap extremes, lap copy text, Wake Lock, Space/L shortcuts, reset lap count and install guide', () => {
+  assert.deepEqual(lapSplits([1000, 2500, 3200]), [1000, 1500, 700]);
+  assert.deepEqual(lapExtremes([]), { best: -1, worst: -1 });
+  assert.deepEqual(lapExtremes([1000]), { best: -1, worst: -1 });
+  assert.deepEqual(lapExtremes([1000, 2000]), { best: -1, worst: -1 });
+  assert.deepEqual(lapExtremes([1000, 2500, 3200]), { best: 700, worst: 1500 });
+  const text = formatLapsText([1000, 2500, 3200], messages.en);
+  assert.equal(text, [
+    'Lap 1\t00:01.00\t00:01.00',
+    'Lap 2\t00:01.50\t00:02.50 (Slowest)',
+    'Lap 3\t00:00.70\t00:03.20 (Fastest)'
+  ].join('\n'));
+
+  const index = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.match(index, /<details id="installGuide">/);
+  assert.match(css, /#result\s*\{[^}]*font-variant-numeric:\s*tabular-nums/);
+  assert.match(app, /navigator\.wakeLock/);
+  assert.match(app, /event\.code === 'Space'/);
+  assert.match(app, /event\.key === 'l' \|\| event\.key === 'L'/);
+  for (const file of [index, offline]) {
+    for (const id of ['id="copyLaps"', 'id="lapsToast"', 'id="resetLaps"']) {
+      assert.ok(file.includes(id), 'missing ' + id);
+    }
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['copyLaps', 'lapsCopied', 'lapsCopyFailed', 'fastestLap', 'slowestLap', 'installGuide']) {
+      assert.ok(t[key]?.trim(), lang + ' ' + key);
+    }
+    assert.ok(t.resetLapsCount?.includes('{n}'), lang + ' resetLapsCount');
   }
 });
