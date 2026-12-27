@@ -61,7 +61,7 @@ async function check(browser) {
   assert.deepEqual(errors,[]);
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(() => {
-    localStorage.setItem('webStopwatch.session',JSON.stringify({
+    localStorage.setItem('stopwatch.session',JSON.stringify({
       elapsed:3599900, running:true, started:Date.now(), laps:[1000]
     }));
   });

@@ -1,5 +1,9 @@
 # stopwatch 接手紀錄
 
+## v015（Wave 3 `R114` 儲存鍵遷移）
+
+- **日期／狀態**：2026-12-27。`v014` → `v015`，重建 `offline.html`。`app.js` 與 `tools/layout.cjs` 由舊 `webStopwatch.*` 遷至 `stopwatch.language`、`stopwatch.session`（依憲法保留 `.brand` 顯示字 `webStopwatch` 與資料夾／Repo／Pages 網址）；`tools/history.mjs` 未來封存下載檔名與前綴改為 `stopwatch-vXXX.html` 與 `archive:stopwatch:<ver>:`（既有 `history/*.html` 唯讀不動，`tools/history.test.mjs` 相容舊／新前綴）。
+
 ## v014（依 REVIEW.md 完成 Top 3 修繕：Wake Lock、Space/L 鍵、分圈複製與高亮）
 
 - **日期／狀態**：2026-12-26，依 `docs/REVIEW.md` 完成 Top 3 與關鍵細節修繕、離線單檔重建（`offline.html`）、全套自動化驗收與 `main` 提交發布。

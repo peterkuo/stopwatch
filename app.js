@@ -97,10 +97,10 @@ if (typeof document !== 'undefined') init();
 
 function init() {
   const el = id => document.getElementById(id);
-  const storageKey = 'webStopwatch.language';
+  const storageKey = 'stopwatch.language';
   const language = el('language');
   const dialog = el('info');
-  const key = 'webStopwatch.session';
+  const key = 'stopwatch.session';
   let temporary = false;
   try { watch = restore(localStorage.getItem(key)); } catch { temporary = true; }
   const params = typeof URLSearchParams === 'function' ? new URLSearchParams(location.search) : null;

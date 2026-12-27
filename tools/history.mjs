@@ -13,7 +13,7 @@ function enableDownload() {
   if (!/^https?:$/.test(location.protocol)) return;
   const link = document.createElement('a');
   link.href = location.pathname;
-  link.download = 'webStopwatch-' + RELEASE + '.html';
+  link.download = 'stopwatch-' + RELEASE + '.html';
   link.dataset.text = 'download';
   link.textContent = messages[document.documentElement.lang].download;
   document.querySelector('dialog footer')?.prepend(link);
@@ -35,7 +35,7 @@ export function fixedHTML(html, version, license) {
     throw Error('Review offline content and license before archiving '+version);
 
   // Support the starter's storage methods. Fail closed for other persistence schemes.
-  const key = 'archive:webStopwatch:'+version+':';
+  const key = 'archive:stopwatch:'+version+':';
   const isolated = html.replace(/\blocalStorage\.(getItem|setItem|removeItem)\(/g,
     (_,method)=>"localStorage."+method+"('"+key+"' + ");
   if (/\blocalStorage\b|sessionStorage|indexedDB|document\.cookie|caches\.|navigator\.storage/.test(
